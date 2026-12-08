@@ -42,6 +42,10 @@ python decide/test_converse.py      # 11 tests: understands budgets and prioriti
 python insights/review.py           # read live logs → rephrase chains, refusal demand, eval candidates
 ```
 
+## For AI agents
+
+The rules an agent needs to answer questions or change this repo are packaged as a skill: [`skills/dubai-property-questions/SKILL.md`](skills/dubai-property-questions/SKILL.md). [`AGENTS.md`](AGENTS.md) points any agent there.
+
 ## `ask/` — the question layer
 
 You ask in plain English. A planner picks which pandas tool runs, and the tool returns the number **with its provenance, a confidence grade, and an explicit refusal when the data cannot support the question.**

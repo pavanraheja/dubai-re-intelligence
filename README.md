@@ -100,6 +100,7 @@ Every threshold is a named constant in `ask/evidence.py`, so the rules are argua
 - `questions_everyday_v1.jsonl`: the **first question typed on the live site** ("what is going on with Dubai creek harbor", which got a generic table) plus 30 everyday phrasings. **Baseline: 18/30.** Nothing was wrongly refused, but 12 went to the wrong view, which feels like a refusal to the person asking. Now 30/30 after adding a community snapshot, notable deals, project and off-plan splits, and spelling tolerance.
 - **Second live session (28 Sep):** "price trend in both" returned a single pooled line at HIGH confidence. Pooling hid that the two communities moved in opposite directions. The planner now never pools them, and a regression test enforces it.
 - The error that matters is the **missed refusal**, a confident number that should not exist. It is reported separately from over-refusal.
+- How these sets, the grader and the learning loop work together as one replay loop: [docs/REPLAY_SANDBOX.md](docs/REPLAY_SANDBOX.md).
 
 ## `decide/` — the decision workbench
 

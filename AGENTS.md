@@ -2,6 +2,8 @@
 
 **Start here:** [`skills/dubai-property-questions/SKILL.md`](skills/dubai-property-questions/SKILL.md) explains how to answer questions with this repo and how to change it safely.
 
+Who the agents are and which skill each one uses: [`agents/README.md`](agents/README.md). Other skills: [`review-learning-loop`](skills/review-learning-loop/SKILL.md) (real questions → approved evals) · [`refresh-data`](skills/refresh-data/SKILL.md) (registry extract).
+
 The short version:
 
 - **Numbers come from code, never from a model.** Answer questions through `python ask.py "..."`. Never compute or estimate figures yourself.

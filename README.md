@@ -26,6 +26,23 @@ Built by Pavan Raheja around the allocation question he worked on at Dash Capita
 
 Solid = built, dashed = roadmap. Numbers only come from pandas. Two gates: the **refusal gate** runs before any planning, and the **human gate** runs before any change to the eval set. There is no database: the extract is a versioned CSV, so any answer can be reproduced from a commit. Regenerate with `python docs/make_architecture.py`.
 
+## Where things are
+
+| I want to see… | Open |
+|---|---|
+| The product thinking | [`PRODUCT.md`](PRODUCT.md): the decision it serves, requirements, decision log |
+| How it's tested as a replay loop | [`docs/REPLAY_SANDBOX.md`](docs/REPLAY_SANDBOX.md) |
+| **Question agent** (picks 1 of 7 tools) | [`ask/agent.py`](ask/agent.py), entry point [`ask.py`](ask.py) |
+| The tools that compute every number | [`ask/tools.py`](ask/tools.py) |
+| The refusal gate | [`ask/evidence.py`](ask/evidence.py): thresholds are named constants at the top |
+| **Decision workbench** | [`decide/engine.py`](decide/engine.py) (ranking, confidence, fragility) · [`decide/converse.py`](decide/converse.py) (plain-language layer) |
+| **Learning loop** | [`insights/review.py`](insights/review.py) · sample output in [`insights/sample_report_2026-09-28.md`](insights/sample_report_2026-09-28.md) |
+| Evals: grader, labelled questions, latest score | [`evals/run_eval.py`](evals/run_eval.py) · [`evals/questions_*.jsonl`](evals/) · [`evals/summary.json`](evals/summary.json) |
+| Unit tests | [`ask/test_ask.py`](ask/test_ask.py) · [`decide/test_decide.py`](decide/test_decide.py) · [`decide/test_converse.py`](decide/test_converse.py) (numbers-from-engine check) |
+| Rules for AI agents working in this repo | [`AGENTS.md`](AGENTS.md) → [`skills/dubai-property-questions/SKILL.md`](skills/dubai-property-questions/SKILL.md) |
+| Where the data comes from | [`pipeline/fetch_dld.py`](pipeline/fetch_dld.py) · exclusions in [`pipeline/extract_report.json`](pipeline/extract_report.json) |
+| The web app | [`api/index.py`](api/index.py) |
+
 ## Run it
 
 ```bash

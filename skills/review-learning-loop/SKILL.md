@@ -1,0 +1,37 @@
+---
+name: review-learning-loop
+description: Turn what real visitors asked into approved eval cases and roadmap evidence. Use when asked to "review the questions", "what did people ask", "why did that answer miss", or before changing a refusal rule.
+---
+
+# Review the learning loop
+
+## Steps
+
+1. **Run the review.** `python insights/review.py` pulls recent production logs
+   (or `--file logs.jsonl` for a saved export). It archives every question to
+   `insights/data/` (git-ignored: visitors' questions never go in the repo).
+2. **Read the report** in `insights/reports/<date>.md`, in this order:
+   - **Rephrase chains:** a question followed within 2 minutes by a similar one.
+     People rephrase when the answer missed. Start here.
+   - **Replay:** what the visitor saw then against what the current code says now.
+   - **Refusals by category:** correct behaviour, but also demand for data the
+     product doesn't have. Map each to a roadmap item.
+   - **Eval candidates:** every new typed question, labelled with what the tool does now.
+3. **A person decides each candidate label**: confirm it, correct it, or drop it.
+   Never accept labels in bulk.
+4. **Add the approved cases** to the right file in `evals/` (real visitor
+   questions go in the `real_user` split).
+5. **If a case fails, fix the rule or tool**, then run
+   `python evals/run_eval.py` and `python ask/test_ask.py`.
+
+## Before calling it finished
+
+- Missed refusals are 0 on every split.
+- Each new case has a label a person approved.
+- No visitor question text was committed outside `evals/`.
+
+## Never
+
+- Let the loop change a rule, threshold or label on its own. A public text box
+  that rewrote its own rules could be steered by anyone typing into it.
+- Edit `FIRST_CONTACT` in `evals/run_eval.py`: those are historical first-run scores.

@@ -1,0 +1,69 @@
+# Demo script: about 8 minutes
+
+Open these tabs before you start:
+
+1. Ask page: <https://dubai-re-intelligence-seven.vercel.app>
+2. Decision workbench: <https://dubai-re-intelligence-seven.vercel.app/decide>
+3. This repo, on the README (it has the architecture diagram)
+
+Each beat has three parts: what to do, what to point at, and the diagram to show if there's a question.
+The numbers below were current on 10 Dec 2026. The diagrams regenerate from the live code
+(`python docs/make_demo_diagrams.py`), so trust a diagram over this page if they differ.
+
+---
+
+## 1. It refuses what the data can't support (1 min): Ask page
+
+| Do | Point at |
+|---|---|
+| Click **Will Creek Harbour prices keep rising?** | It refuses and gives the reason (forward-looking). The two chips underneath are questions it *can* answer |
+| Click **Monthly price trend in Dubai Creek Harbour** (offered under the refusal) | Every number shows its basis: rows, date range, source, confidence grade |
+| Type **Sales volume by month in creek harbor** | It leads with monthly sales counts. September is flagged as a partial month (data runs to 25 Sep), so the drop isn't read as a fall |
+
+Say: *"Words can be generated. Numbers cannot. Every figure comes from pandas, and the refusal gate runs before any model."*
+
+Diagram if asked how: [`architecture.svg`](architecture.svg) (README).
+
+## 2. From a question to a decision (3 min): workbench
+
+| Do | Point at |
+|---|---|
+| Click **4–5M, I need to be able to sell in 3 years, leave Expo out** | The first line repeats the frame back: budget, stage, Expo out, priority. It then answers **selling later first**: which projects have resale or ready-unit sales in your budget. After that comes the demand ranking, labelled as a proxy |
+| Type **hayat and expo** | It answers both names: Hayat's rank, and why Expo City isn't in the frame (only a handful of its sales fall in this budget) |
+| Type **2 mil** | The budget changes and the reply says how it read it ("up to AED 2M, from AED 1.5M"). This bug was caught live; see beat 4 |
+| Click **What if growth matters more?** | It says whether the leader changed and how settled the answer is (share of 2,000 weightings) |
+| Click **Write the memo**, pick a choice, tick a verify box | The memo is the person's decision: choice, why, and what would change their mind. The tool never picks |
+
+Say: *"It ranks, stress-tests and lists what to verify. The person decides and writes down why."*
+
+Diagrams: [`workbench_turn.svg`](workbench_turn.svg) (what happens in one turn) ·
+[`sell_later.svg`](sell_later.svg) (what's shown, what's a proxy, what isn't in the data).
+
+## 3. The evidence behind it (1 min): evidence view
+
+| Do | Point at |
+|---|---|
+| Click **Evidence view** from the brief | The full table with the same frame. Liquidity columns are counted on sales **inside the budget** |
+| Drag the **Entry value** slider to 100 | The leader changes, and the stress test shows how fragile the ranking was |
+
+## 4. How it learns from real use (2 min): repo
+
+| Do | Point at |
+|---|---|
+| Show [`loop_caught_it.svg`](loop_caught_it.svg) | In one live session, 4 of 23 turns gave a budget that silently didn't apply. The loop replayed them, a person turned them into tests, and after the fix all 4 apply |
+| Open [`REPLAY_SANDBOX.md`](REPLAY_SANDBOX.md) | Eval sets, the grader and the learning loop work as one replay loop. A person approves every new label |
+
+Say: *"Unit tests only cover what I thought of. The loop replays what people actually typed."*
+
+## 5. Close (30 s)
+
+- 138 labelled questions, 0 missed refusals. The number I quote is **first contact: 34/40 (85%)** on questions written by a model that never saw the code. Everything after the fixes is tuned, so I don't quote it.
+- What's next: [`PRODUCT.md`](../PRODUCT.md), the prioritisation table.
+
+---
+
+## If something goes wrong live
+
+- **A reply looks wrong:** say so, and open the evidence view on the same frame. The numbers there are the engine's.
+- **Slow first response:** the serverless function is cold-starting. The second click is fast.
+- **A question it should answer gets refused:** that's the cheaper error by design. Show the suggested questions under the refusal.

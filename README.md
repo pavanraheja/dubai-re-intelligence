@@ -26,6 +26,15 @@ Built by Pavan Raheja around the allocation question he worked on at Dash Capita
 
 Solid = built, dashed = roadmap. Numbers only come from pandas. Two gates: the **refusal gate** runs before any planning, and the **human gate** runs before any change to the eval set. There is no database: the extract is a versioned CSV, so any answer can be reproduced from a commit. Regenerate with `python docs/make_architecture.py`.
 
+## Presenting it
+
+**[`docs/DEMO.md`](docs/DEMO.md)** is an 8-minute click path covering what to type, what to point at, and what to do if something goes wrong live. Three diagrams back it up. Each is generated from the running code by `python docs/make_demo_diagrams.py`, so the examples can't drift:
+
+| One turn in the workbench | "I need to sell in 3 years" | How the loop caught a silent bug |
+|---|---|---|
+| [![One workbench turn](docs/workbench_turn.svg)](docs/workbench_turn.svg) | [![Sell later: shown, proxy, not in data](docs/sell_later.svg)](docs/sell_later.svg) | [![Loop caught it](docs/loop_caught_it.svg)](docs/loop_caught_it.svg) |
+| The message is read and echoed back; the engine computes every number from in-budget sales; the writer is checked against the brief; the person decides | Resale evidence shown first, demand labelled as a proxy, and what the data can't show goes on the verify list | 4 of 23 live turns gave a budget that silently didn't apply. The loop replay flagged them, a person made them tests, and after the fix all 4 apply |
+
 ## Where things are
 
 | I want to see… | Open |

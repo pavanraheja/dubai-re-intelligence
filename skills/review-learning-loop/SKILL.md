@@ -17,6 +17,11 @@ description: Turn what real visitors asked into approved eval cases and roadmap 
    - **Refusals by category:** correct behaviour, but also demand for data the
      product doesn't have. Map each to a roadmap item.
    - **Eval candidates:** every new typed question, labelled with what the tool does now.
+   - **Decision workbench (section 6):** every logged workbench turn replayed on
+     the current code, carrying the conversation state the way the page does.
+     "ignored then" marks a budget the person gave that did not change the frame
+     (the 10 Dec "2 mil" bug). Each one must move the budget now; if not, add a
+     case to `decide/test_converse.py` and fix `parse_budget`.
 3. **A person decides each candidate label**: confirm it, correct it, or drop it.
    Never accept labels in bulk.
 4. **Add the approved cases** to the right file in `evals/` (real visitor

@@ -47,6 +47,10 @@ def _signed(v):    # "+5.4%", "-0.5%", "0%"
     return "0%" if v == 0 else f"{v:+g}%"
 
 
+def band(lo, hi):   # "up to AED 2M", not "AED 0M to 2M"
+    return f"up to AED {hi}" if lo in ("0M", 0) else f"AED {lo} to {hi}"
+
+
 def num(v):
     return f"{v:,.0f}" if abs(v) >= 100 else f"{v:g}"
 
@@ -135,7 +139,7 @@ def parse(message, state):
             st["budget_read"] = how
     elif _unread_number(q):
         lo, hi = st["frame"]["budget"]
-        notes.append(f"I did not read a budget in that, so the frame stays at AED {m(lo)} to {m(hi)}. "
+        notes.append(f"I did not read a budget in that, so the frame stays at {band(m(lo), m(hi))}. "
                      "Give it with a unit, for example a range in million")
     if re.search(r"\b(no|exclude|without|leave out|drop|not)\b[^.]{0,20}\bexpo\b|\bexpo\b[^.]{0,12}\b(out|excluded)\b", q):
         st["frame"]["include_expo"] = False
@@ -292,7 +296,7 @@ def brief(message, state, previous=None):
         pf, nf = previous["frame"], b["frame"]
         diff = []
         if pf.get("budget") != nf["budget"]:
-            diff.append(f"budget AED {nf['budget'][0]} to {nf['budget'][1]}")
+            diff.append("budget " + band(*nf["budget"]))
         if pf.get("stage") != nf["stage"]:
             diff.append({"offplan": "off-plan only", "ready": "ready only"}.get(nf["stage"], "any stage"))
         if pf.get("include_expo") != nf["include_expo"]:
@@ -390,7 +394,7 @@ def template_reply(b):
     lines = []
     for n in b["notes"]:
         lines.append(f"Before anything else: {n}.")
-    frame = (f"AED {f['budget'][0]} to {f['budget'][1]}, "
+    frame = (f"{band(*f['budget'])}, "
              f"{'off-plan only' if f['stage'] == 'offplan' else 'ready only' if f['stage'] == 'ready' else 'any stage'}, "
              f"Expo City {'in' if f['include_expo'] else 'out'}")
     pri = " and ".join(f["priorities"])
@@ -421,7 +425,9 @@ def template_reply(b):
         return " ".join(lines)
     if b["count"] <= 3:
         lines.append(f"Only {b['count']} projects fit.")
-    if b.get("exit"):
+    # the exit answer once per frame, not repeated on every follow-up (seen 10 Dec: a compare
+    # turn opened with the same paragraph again)
+    if b.get("exit") and b.get("frame_changes") != []:
         lines.append(_exit_line(b))
     word = {"settled": "The data settles it", "leaning": "The data leans one way",
             "contested": "The data does not settle it"}[b["status"]]

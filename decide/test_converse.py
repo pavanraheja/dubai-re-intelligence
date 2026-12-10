@@ -100,6 +100,19 @@ def test_why_prices_rose_is_still_refused():
     assert "causal" in b["reply"]
 
 
+def test_under_a_budget_reads_up_to_not_zero():
+    _, b = converse("Under 2M, best entry value")
+    assert "up to AED 2M" in b["reply"] and "0M" not in b["reply"]
+
+
+def test_the_exit_paragraph_is_not_repeated_on_a_follow_up():
+    st, b = converse("I have 1-2m, I need to be able to sell in 3 years")
+    _, b2 = converse("Compare Windsor House and Terra Woods", st,
+                     {"leader": b["leader"]["project"], "holds": b["holds"], "frame": b["frame"]})
+    assert "For selling later" in b["reply"] and "For selling later" not in b2["reply"]
+    assert b2["exit"]["evidence"]          # still in the brief panel
+
+
 def test_a_named_project_outside_the_frame_says_why():
     _, b = converse("I have 4-5 mil, what about expo valley views")
     assert "Expo Valley Views is not in this frame" in b["reply"]

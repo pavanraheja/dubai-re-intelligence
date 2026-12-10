@@ -22,7 +22,7 @@ EVAL_SUMMARY = os.path.join(ROOT, "evals", "summary.json")
 
 
 def as_json(a):
-    return {"question": a["question"], "planner": a["planner"],
+    return {"question": a["question"], "planner": a["planner"], "focus": a.get("focus", "price"),
             "scope_refusals": a["scope_refusals"],
             "results": [{"tool": n, "data": d,
                          "evidence": {"rows": e.rows, "confidence": e.confidence,
@@ -66,7 +66,7 @@ def api_decide():
     a = request.args
     weights = {c: float(a[f"w_{c}"]) for c in CRITERIA if a.get(f"w_{c}")}
     weights = {c: v for c, v in weights.items() if v > 0} or None
-    budget = (float(a.get("budget_min", 1_000_000)), float(a.get("budget_max", 2_500_000)))
+    budget = tuple(sorted((float(a.get("budget_min", 1_000_000)), float(a.get("budget_max", 2_500_000)))))  # "3 to 2" means 2 to 3
     preset = a.get("preset", "demand_first") if a.get("preset") in PRESETS else "demand_first"
     r = run(preset, weights, budget, a.get("stage", "all"), a.get("expo", "1") == "1")
     print(json.dumps({"event": "decide", "preset": r["frame"]["preset"], "weights": r["frame"]["weights"],

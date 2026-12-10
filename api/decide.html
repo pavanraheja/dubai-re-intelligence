@@ -154,13 +154,21 @@ function render(b) {
   $("#evlink").href = evidenceLink(b);
   const f = b.frame;
   let h = `<h3 style="margin-top:0">Decision brief</h3>
-    <div class="frame"><span class="tag">AED ${esc(f.budget[0])}–${esc(f.budget[1])}</span>
+    <div class="frame"><span class="tag">${f.budget[0] === "0M" ? "up to AED " + esc(f.budget[1]) : "AED " + esc(f.budget[0]) + "–" + esc(f.budget[1])}</span>
       <span class="tag">${f.stage === "offplan" ? "Off-plan only" : f.stage === "ready" ? "Ready only" : "Any stage"}</span>
       <span class="tag">Expo City ${f.include_expo ? "in" : "out"}</span>
       ${f.priorities.map(p => `<span class="tag ${f.assumed_priority ? "assumed" : ""}" title="${f.assumed_priority ? "Assumed; tell me what matters" : ""}">${esc(p)}</span>`).join("")}</div>`;
   for (const n of b.notes || []) h += `<div class="refuse">${esc(n)}</div>`;
+  for (const n of b.named || []) h += `<div class="note">${esc(n)}</div>`;
   if (b.status === "none") {
-    $("#brief").innerHTML = h + `<p>No project passes this frame. Widen the budget or the stage.</p>`; return;
+    $("#brief").innerHTML = h + `<p>No project passes this frame: Dubai South had ${esc(b.in_band_sales)} sales in this budget this year, too few in any one project to rank. Widen the budget or the stage.</p>`; return;
+  }
+  if (b.exit) {
+    const e = b.exit, when = b.horizon ? `your ${esc(b.horizon)}-year timeline` : "when you plan to sell";
+    h += `<div class="note"><b>Selling later:</b> ` + (e.evidence.length
+      ? `${esc(e.with_evidence)} of ${esc(e.count)} projects show resale or ready-unit sales in your budget: ${e.evidence.map(x => `<b>${esc(x.project)}</b> (${esc(x.resale)} of ${esc(x.sales)} sales)`).join(", ")}. The rest have only first sales from the developer.`
+      : `none of the ${esc(e.count)} projects shows resales or ready-unit sales in your budget.`) +
+      ` Check each handover date against ${when}. The ranking below uses demand as a proxy for liquidity.</div>`;
   }
   const holds = parseFloat(b.holds);
   const word = {settled: "Settled by the data", leaning: "Leaning", contested: "Not settled by the data"}[b.status];
@@ -171,7 +179,6 @@ function render(b) {
   if (b.changed) h += `<div class="note">${b.changed.leader_changed ? `The leader changed from <b>${esc(b.changed.before)}</b>.` : `<b>${esc(b.changed.before)}</b> still leads.`}</div>`;
   if (b.leader.why.length) h += `<h3>Why it leads</h3><ul>${b.leader.why.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
   if (b.leader.tradeoffs.length) h += `<h3>What you'd be accepting</h3><ul>${b.leader.tradeoffs.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
-  if (b.exit_note) h += `<div class="note">If selling later matters most: <b>${esc(b.exit_note.project)}</b> is the one option with resale evidence (${esc(b.exit_note.resale)} of its sales in your budget).</div>`;
   if (b.compare) {
     const [a, c] = b.compare;
     h += `<h3>Head to head</h3><div class="scroll"><table><tr><th></th><th>${esc(a.project)}</th><th>${c ? esc(c.project) : ""}</th></tr>
@@ -208,6 +215,9 @@ function render(b) {
   document.querySelectorAll("#brief [data-say]").forEach(x => x.addEventListener("click", () => send(x.dataset.say)));
   $("#memobtn").addEventListener("click", () => { $("#memobox").hidden = !$("#memobox").hidden; memo(); });
   ["choice", "mwhy", "mkill"].forEach(id => $("#" + id).addEventListener("input", memo));
+  document.querySelectorAll("#brief .verify input").forEach(x => x.addEventListener("change", memo));
+  // "Write the memo" typed or clicked as a suggestion opens the memo, not just a new brief
+  if (b.intent === "memo") { $("#memobox").hidden = false; memo(); $("#memobox").scrollIntoView({behavior: "smooth", block: "nearest"}); }
   $("#copy").addEventListener("click", async () => {
     try { await navigator.clipboard.writeText($("#memo").textContent); $("#copied").textContent = "Copied"; }
     catch { const s = getSelection(), r = document.createRange(); r.selectNodeContents($("#memo")); s.removeAllRanges(); s.addRange(r); $("#copied").textContent = "Selected; press Cmd/Ctrl+C"; }
@@ -220,7 +230,7 @@ function memo() {
   $("#memo").textContent =
 `DECISION MEMO — Dubai South
 Date: ${new Date().toISOString().slice(0, 10)}
-Frame: AED ${f.budget[0]}–${f.budget[1]} · ${f.stage} · Expo City ${f.include_expo ? "in" : "out"}
+Frame: ${f.budget[0] === "0M" ? "up to AED " + f.budget[1] : "AED " + f.budget[0] + "–" + f.budget[1]} · ${f.stage === "offplan" ? "off-plan only" : f.stage === "ready" ? "ready only" : "any stage"} · Expo City ${f.include_expo ? "in" : "out"}
 Priorities (set by the decision-maker): ${f.priorities.join(", ")}
 Evidence: ${Number(b.basis.rows).toLocaleString()} registry sales, ${b.basis.from} to ${b.basis.to}
 
@@ -234,7 +244,7 @@ Why: ${$("#mwhy").value || "(to be written by the decision-maker)"}
 What would change our mind: ${$("#mkill").value || "(to be written)"}
 
 Verify before money moves:
-${b.verify.map(v => "  [ ] " + v).join("\n")}`;
+${b.verify.map((v, i) => `  [${$("#v" + i) && $("#v" + i).checked ? "x" : " "}] ` + v).join("\n")}`;
 }
 
 $("#f").addEventListener("submit", e => { e.preventDefault(); send($("#q").value); });

@@ -115,22 +115,30 @@ function table(head, rows) {
     rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("") + `</table></div>`;
 }
 
-function spark(series, color = "var(--accent)", W = 600, H = 120) {
+function spark(series, color = "var(--accent)", W = 600, H = 120, unit = "AED/sqft") {
   const k = Object.keys(series), v = Object.values(series);
   if (v.length < 2) return "";
   const P = 28, L = 64, lo = Math.min(...v), hi = Math.max(...v), span = hi - lo || 1;
   const x = i => L + i * (W - L - P) / (v.length - 1), y = val => H - P - (val - lo) / span * (H - 2 * P);
   const d = v.map((val, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(val).toFixed(1)}`).join("");
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="monthly median price per sqft">
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${unit === "sales" ? "monthly sales" : "monthly median price per sqft"}">
     <path d="${d}" fill="none" stroke="${color}" stroke-width="2.5"/>
-    ${v.map((val, i) => `<circle cx="${x(i)}" cy="${y(val)}" r="3" fill="${color}"><title>${k[i]}: AED ${n(val)}/sqft</title></circle>`).join("")}
+    ${v.map((val, i) => `<circle cx="${x(i)}" cy="${y(val)}" r="3" fill="${color}"><title>${k[i]}: ${unit === "sales" ? n(val) + " sales" : "AED " + n(val) + "/sqft"}</title></circle>`).join("")}
     <text x="${L}" y="${H - 6}" font-size="12" fill="var(--muted)">${k[0]}</text>
     <text x="${W - P}" y="${H - 6}" font-size="12" fill="var(--muted)" text-anchor="end">${k[k.length - 1]}</text>
     <text x="4" y="${y(hi) + 4}" font-size="12" fill="var(--muted)">${n(hi)}</text>
     <text x="4" y="${y(lo) + 4}" font-size="12" fill="var(--muted)">${n(lo)}</text></svg>`;
 }
 
-function body(tool, d) {
+// A volume question leads with sales counts; price follows (live 10 Dec: "Sales volume by month"
+// was answered with a price chart, the counts buried in the table).
+function volumeHead(label, vol, partial, color = "var(--accent)", W = 600, H = 120) {
+  const ks = Object.keys(vol); if (!ks.length) return "";
+  const total = Object.values(vol).reduce((a, b) => a + b, 0);
+  return `<p><b>${label}</b>: ${n(vol[ks[0]])} sales (${ks[0]}) → ${n(vol[ks[ks.length - 1]])} (${ks[ks.length - 1]}${ks[ks.length - 1] === partial ? ", <b>partial month</b>" : ""}) · ${n(total)} in ${ks.length} months</p>` + spark(vol, color, W, H, "sales");
+}
+
+function body(tool, d, focus = "price") {
   if (tool === "compare_communities")
     return table(["Community", "Sales", "Median AED/sqft", "Median price AED", "Off-plan", "YoY"],
       Object.entries(d).map(([a, v]) => [title(a), n(v.transactions), n(v.median_ppsf), n(v.median_price_aed),
@@ -140,6 +148,8 @@ function body(tool, d) {
     if (!ks.length) return `<p class="muted">No month has enough deals to plot.</p>`;
     const ch = d.first ? ((d.last / d.first - 1) * 100).toFixed(1) : null;
     const vol = d.monthly_sales || {};
+    if (focus === "volume") return volumeHead(title(d.area), vol, d.partial_month) +
+      table(["Month", "Sales", "Median AED/sqft"], Object.keys(vol).map(m => [esc(m), n(vol[m]), s[m] == null ? "too few sales" : n(s[m])]));
     return `<p><b>${title(d.area)}</b>: AED ${n(d.first)}/sqft (${ks[0]}) → AED ${n(d.last)}/sqft (${ks[ks.length - 1]})${ch ? ` · <b>${ch > 0 ? "+" : ""}${ch}%</b> over the window` : ""}</p>` + spark(s) +
       table(["Month", "Sales", "Median AED/sqft"], Object.keys(vol).map(m => [esc(m), n(vol[m]), s[m] == null ? "too few sales" : n(s[m])]));
   }
@@ -159,12 +169,12 @@ function body(tool, d) {
     const months = [...new Set(cs.flatMap(([, v]) => Object.keys(v.monthly_sales)))].sort();
     // One chart per community, each on its own scale. On a shared axis the cheaper community's
     // line flattens and its trend disappears (live session, 28 Sep: "...but show me both").
-    const charts = cs.map(([a, v], i) => `<div class="mini">
+    const charts = focus === "volume" ? cs.map(([a, v], i) => `<div class="mini">${volumeHead(title(a), v.monthly_sales, d.partial_month, colors[i], 440, 150)}</div>`).join("") : cs.map(([a, v], i) => `<div class="mini">
         <p><b style="color:${colors[i]}">${title(a)}</b> · ${v.change_pct == null ? "n/a" : (v.change_pct > 0 ? "+" : "") + v.change_pct + "%"}
           <span class="muted">· AED ${n(v.first)} → ${n(v.last)}/sqft</span></p>
         ${spark(v.monthly_median_ppsf, colors[i], 440, 150)}</div>`).join("");
     return `<div class="minis">${charts}</div>` +
-      `<p class="muted" style="font-size:13px">Each chart has its own price scale so both shapes are visible; compare levels in the table.</p>` +
+      `<p class="muted" style="font-size:13px">Each chart has its own ${focus === "volume" ? "sales" : "price"} scale so both shapes are visible; compare levels in the table.</p>` +
       table(["Month", ...cs.flatMap(([a]) => [title(a) + " sales", "AED/sqft"])],
         months.map(m => [esc(m), ...cs.flatMap(([, v]) => [n(v.monthly_sales[m] || 0), v.monthly_median_ppsf[m] == null ? "too few" : n(v.monthly_median_ppsf[m])])]));
   }
@@ -196,7 +206,7 @@ function render(a) {
   for (const r of a.results) {
     const e = r.evidence;
     h += `<div class="tool">${esc(r.tool)}</div>`;
-    h += e.confidence === "INSUFFICIENT" ? `<p class="refuse">No answer given — the data does not support one.</p>` : body(r.tool, r.data);
+    h += e.confidence === "INSUFFICIENT" ? `<p class="refuse">No answer given — the data does not support one.</p>` : body(r.tool, r.data, a.focus);
     h += `<div class="ev"><span class="badge ${esc(e.confidence)}">${esc(e.confidence)}</span>
       <span class="src">${n(e.rows)} rows${e.window ? ` · ${esc(e.window[0])} → ${esc(e.window[1])}` : ""} · ${esc(e.source)}</span>
       ${e.caveats.map(c => `<div class="caveat">${esc(c)}</div>`).join("")}

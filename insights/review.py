@@ -87,6 +87,65 @@ def parse(lines):
     return [r for r in by_req.values() if r["q"] and r["ts"]]
 
 
+def parse_workbench(lines):
+    """Decision-workbench turns: {ts, q, frame, leader}. Added 10 Dec, after a live session where
+    "2 mil" and "4 mil budget" were silently ignored and the loop could not see it."""
+    rows = []
+    for line in lines:
+        try:
+            d = json.loads(line)
+        except ValueError:
+            continue
+        for m in [d.get("message", "")] + [l.get("message", "") for l in d.get("logs", []) or []]:
+            m = (m or "").strip()
+            if m.startswith("{") and '"event": "converse"' in m:
+                try:
+                    e = json.loads(m)
+                    rows.append({"ts": d.get("timestamp"), "q": e["q"], "frame": e.get("frame") or {},
+                                 "leader": e.get("leader")})
+                except ValueError:
+                    pass
+    seen, uniq = set(), []
+    for r in sorted((r for r in rows if r["ts"]), key=lambda r: r["ts"]):
+        if (r["ts"], r["q"]) not in seen:          # overlapping exports repeat lines
+            seen.add((r["ts"], r["q"]))
+            uniq.append(r)
+    return uniq
+
+
+def review_workbench(rows):
+    """Replay each workbench session through the current code, carrying state the way the page
+    does, and flag turns that mention a number but left the budget where it was."""
+    from decide.converse import converse, parse_budget
+    sessions, cur = [], []
+    for r in rows:
+        if cur and (r["ts"] - cur[-1]["ts"]) / 60000 > SESSION_GAP_MINUTES:
+            sessions.append(cur)
+            cur = []
+        cur.append(r)
+    if cur:
+        sessions.append(cur)
+    out = []
+    for s in sessions:
+        state, prev, before = {}, None, None
+        for r in s:
+            state, b = converse(r["q"], state, prev)
+            if b.get("leader"):
+                prev = {"leader": b["leader"]["project"], "holds": b["holds"], "frame": b["frame"]}
+            then_budget = r["frame"].get("budget")
+            # ignored = the message holds a budget the current parser reads, it differs from the
+            # frame before, and the logged frame did not move ("3 years" or a repeat is not flagged)
+            meant = parse_budget(r["q"])
+            ignored = bool(meant and before is not None and then_budget == before
+                           and [round(x) for x in meant] != [round(float(x)) for x in before])
+            out.append({"ts": r["ts"], "q": r["q"], "then": (then_budget, r["leader"]),
+                        "now": (b["frame"]["budget"], (b.get("leader") or {}).get("project")),
+                        "ignored_then": ignored,
+                        "unread_now": any("did not read a budget" in n for n in b.get("notes", []))})
+            before = then_budget
+    return out
+
+
 def archive(new):
     os.makedirs(DATA, exist_ok=True)
     old = [json.loads(l) for l in open(ARCHIVE)] if os.path.exists(ARCHIVE) else []
@@ -186,7 +245,7 @@ def when(ts):
     return dt.datetime.fromtimestamp(ts / 1000).strftime("%d %b %H:%M:%S")
 
 
-def report(rows, added, sessions, chains, demand, candidates, fallbacks):
+def report(rows, added, sessions, chains, demand, candidates, fallbacks, wb=()):
     typed = [r for r in rows if r["typed"]]
     out = [f"# Question log review — {dt.date.today():%d %b %Y}", "",
            f"**{len(rows)} questions** in {len(sessions)} session(s) · {len(typed)} typed, "
@@ -231,6 +290,23 @@ def report(rows, added, sessions, chains, demand, candidates, fallbacks):
     out += ["", "## 5. Answers that changed since they were asked", ""]
     out += [f"- {r['q']}: {label(r['then'])} → {label(r['now'])}" for r in changed] \
         or ["None (or the questions were logged before outcomes were recorded)."]
+
+    def m(v):
+        return "–".join(f"{float(x) / 1e6:g}M" if not isinstance(x, str) else x for x in v) if v else "?"
+    out += ["", "## 6. Decision workbench: turns replayed on the current code", ""]
+    if not wb:
+        out.append("No workbench turns in these logs.")
+    else:
+        flagged = [t for t in wb if t["ignored_then"]]
+        out.append(f"{len(wb)} turns. **{len(flagged)} gave a new budget that did not take effect then** "
+                   "(a silent ignore: the person changed the budget and the screen did not).")
+        out.append("Replayed now: " + ("every one of them now moves the budget." if all(
+            t["now"][0] != t["then"][0] for t in flagged) else "some still do not move the budget: see the flags."))
+        out += ["", "| When | Said | Budget · leader then | Budget · leader now | Flag |", "|---|---|---|---|---|"]
+        for t in wb:
+            flag = ("ignored then" if t["ignored_then"] else "") + (" · still unread now" if t["unread_now"] else "")
+            out.append(f"| {when(t['ts'])} | {t['q']} | {m(t['then'][0])} · {t['then'][1] or '—'} | "
+                       f"{m(t['now'][0])} · {t['now'][1] or '—'} | {flag.strip(' ·') or ''} |")
     return "\n".join(out) + "\n"
 
 
@@ -247,13 +323,15 @@ def main():
 
     os.makedirs(REPORTS, exist_ok=True)
     path = args.out or os.path.join(REPORTS, f"{dt.date.today()}.md")
-    open(path, "w").write(report(rows, added, sessions, chains, demand, candidates, fallbacks))
+    wb = review_workbench(parse_workbench(lines))
+    open(path, "w").write(report(rows, added, sessions, chains, demand, candidates, fallbacks, wb))
     with open(os.path.join(DATA, "candidates.jsonl"), "w") as f:
         for r in candidates:
             f.write(json.dumps({"q": r["q"], "suggested": ("refuse:" + r["now"]["refused"][0])
                                 if r["now"]["refused"] else "answer:" + r["now"]["tools"][0],
                                 "status": "needs human label"}) + "\n")
-    print(f"{len(rows)} questions · {len(chains)} rephrase chain(s) · {len(candidates)} candidate(s) → {path}")
+    print(f"{len(rows)} questions · {len(chains)} rephrase chain(s) · {len(candidates)} candidate(s) · "
+          f"{len(wb)} workbench turns, {sum(t['ignored_then'] for t in wb)} silently ignored then → {path}")
 
 
 if __name__ == "__main__":

@@ -92,7 +92,7 @@ details summary{cursor:pointer;color:var(--muted)}
   <div class="card">
     <h2>3 · Ranking under your criteria</h2>
     <div class="scroll"><table>
-      <thead><tr><th>#</th><th>Project</th><th>Score</th><th>Conf.</th><th>1st in</th><th>Top 3 in</th><th>Sales/mo (Jul–Sep)</th><th>Median price</th><th>AED/sqft</th><th>Momentum Q1→Q3</th><th>Off-plan</th></tr></thead>
+      <thead><tr><th>#</th><th>Project</th><th>Score</th><th>Conf.</th><th>1st in</th><th>Top 3 in</th><th>Sales/mo in budget (Jul–Sep)</th><th>Median price</th><th>AED/sqft</th><th>Momentum Q1→Q3</th><th>Off-plan</th></tr></thead>
       <tbody id="rank"></tbody>
     </table></div>
     <p class="muted" style="font-size:13px;margin:8px 0 0">"1st in" = share of 2,000 plausible weightings, resampled around yours, in which the project comes first. Momentum shows the point estimate and the 90% interval; it is scored on the lower end. Click a row for its evidence and gaps.</p>
@@ -211,7 +211,7 @@ function detail(o) {
   $("#detail").innerHTML = `<h2>${title(o.project)} <span class="badge ${o.confidence}">${o.confidence}</span></h2>
     <p class="muted" style="margin:0 0 8px">${esc(o.master)} · ${n(o.sales)} sales · ${o.phases} phase(s) · first sale ${esc(o.first_sale)} · active ${o.months_active} months</p>
     <table><tbody>
-      <tr><td style="text-align:left">Recent demand</td><td>${n(o.demand)} sales/mo</td></tr>
+      <tr><td style="text-align:left">Recent demand, inside your budget</td><td>${n(o.demand)} sales/mo</td></tr>
       <tr><td style="text-align:left">Demand persistence</td><td>${pc(o.persistence)} outside the busiest month</td></tr>
       <tr><td style="text-align:left">Price consistency</td><td>${pc(o.stability)}</td></tr>
       <tr><td style="text-align:left">Entry value</td><td>${o.value}× Dubai South median AED/sqft</td></tr>

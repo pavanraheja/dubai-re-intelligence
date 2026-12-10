@@ -37,3 +37,5 @@
 {"id": "u07", "split": "real_user", "q": "Should I buy in Emaar South?", "expect": ["refuse:advice"], "note": "live site 28 Sep 17:14, example chip"}
 {"id": "u09", "split": "real_user", "q": "price trend in both, but show me both", "expect": ["answer:compare_trends"], "note": "live site 28 Sep 18:31. Routing was right; the shared-axis chart flattened Emaar South. Fixed by one chart per community. Presentation is not covered by evals"}
 {"id": "u08", "split": "real_user", "q": "how many studios sold in creek harbour recently", "expect": ["answer:segment_breakdown"], "note": "live site 28 Sep; proposed by insights/review.py with suggested label notable_transactions, which was the bug. Human-corrected"}
+{"id": "u10", "split": "real_user", "q": "Sales volume by month in creek harbor compare both", "expect": ["answer:compare_trends"], "note": "live site 10 Dec 08:14 - got Creek Harbour only: naming one community overrode compare both"}
+{"id": "u11", "split": "real_user", "q": "sales volume comparison for creek and south", "expect": ["answer:compare_communities"], "note": "live site 10 Dec 08:15 - got a Creek Harbour snapshot: the first community named won"}

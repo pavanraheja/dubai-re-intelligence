@@ -171,7 +171,7 @@ function render(b) {
   if (b.changed) h += `<div class="note">${b.changed.leader_changed ? `The leader changed from <b>${esc(b.changed.before)}</b>.` : `<b>${esc(b.changed.before)}</b> still leads.`}</div>`;
   if (b.leader.why.length) h += `<h3>Why it leads</h3><ul>${b.leader.why.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
   if (b.leader.tradeoffs.length) h += `<h3>What you'd be accepting</h3><ul>${b.leader.tradeoffs.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
-  if (b.exit_note) h += `<div class="note">If selling later matters most: <b>${esc(b.exit_note.project)}</b> is the one option with resale evidence (${esc(b.exit_note.resale)} of its sales).</div>`;
+  if (b.exit_note) h += `<div class="note">If selling later matters most: <b>${esc(b.exit_note.project)}</b> is the one option with resale evidence (${esc(b.exit_note.resale)} of its sales in your budget).</div>`;
   if (b.compare) {
     const [a, c] = b.compare;
     h += `<h3>Head to head</h3><div class="scroll"><table><tr><th></th><th>${esc(a.project)}</th><th>${c ? esc(c.project) : ""}</th></tr>
@@ -184,7 +184,7 @@ function render(b) {
       ${p.why.length ? `<ul>${p.why.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
       ${p.tradeoffs.length ? `<p style="margin:6px 0 0;color:var(--muted);font-size:14px">Watch: ${p.tradeoffs.map(esc).join("; ")}</p>` : ""}`;
   }
-  h += `<h3>Finalists</h3><div class="scroll"><table><tr><th>Project</th><th>First in</th><th>Sales/mo</th><th>Median price</th><th>AED/sqft</th><th>Q1→Q3</th><th>In budget</th></tr>` +
+  h += `<h3>Finalists</h3><div class="scroll"><table><tr><th>Project</th><th>First in</th><th>Sales/mo in budget</th><th>Median price</th><th>AED/sqft</th><th>Q1→Q3</th><th>In budget</th></tr>` +
     b.finalists.map(x => `<tr><td>${esc(x.project)}<small>${esc(x.master)} · ${esc(x.confidence)}</small></td><td>${esc(x.first_in)}</td><td>${esc(x.demand)}</td>
       <td>${esc(x.median_price)}</td><td>${esc(x.ppsf)}</td><td>${esc(x.momentum ?? "n/a")}</td><td>${esc(x.in_budget)}</td></tr>`).join("") + `</table></div>`;
   if (b.flips && b.flips.length) h += `<h3>What would change the answer</h3><ul>${b.flips.map(x => `<li>${esc(x.criterion)} ${esc(x.change)} → ${esc(x.new_leader)}</li>`).join("")}</ul>`;

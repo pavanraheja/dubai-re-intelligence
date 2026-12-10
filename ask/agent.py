@@ -20,10 +20,14 @@ AREAS = {"emaar south": "EMAAR SOUTH", "emaar": "EMAAR SOUTH", "south": "EMAAR S
 
 
 def _area_in(q):
-    for k, v in AREAS.items():
-        if re.search(rf"\b{k}\b", q):
-            return v
-    return None
+    """The one community asked about, or None when none is named or both are wanted.
+    'Sales volume by month in creek harbor compare both' and 'creek and south' are asks
+    for both (found in live use, Dec): naming one community does not narrow a comparison."""
+    found = {v for k, v in AREAS.items() if re.search(rf"\b{k}\b", q)}
+    # 'off-plan vs ready in Emaar South' compares inside one community: only 'both' widens it
+    if len(found) != 1 or re.search(r"\b(both|two communities)\b", q):
+        return None
+    return found.pop()
 
 
 def plan_rules(question):
@@ -73,7 +77,7 @@ def plan_rules(question):
         if area is None:     # "trend in both", "in comparison", or no community named
             return [("compare_trends", {"months": max(months, 24)})]
         return [("price_trend", {"area": area, "months": max(months, 24)})]
-    if any(w in q for w in ("compare", "versus", " vs ", "better", "faster", "outperform",
+    if any(w in q for w in ("compare", "comparison", "versus", " vs ", "better", "faster", "outperform",
                             "which community", "absorb", "two communities", "which of the two",
                             "side by side", "cheaper", "more expensive", "transactions",
                             "deals", "stack up")):

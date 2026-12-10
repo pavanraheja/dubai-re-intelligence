@@ -19,13 +19,13 @@ LAUNCH_BURST = 0.60     # more than this share of sales in one month = launch-on
 MIN_QUARTER = 10        # sales needed in both Q1 and Q3 before a price trend is computed
 
 CRITERIA = {
-    "demand": "Recent buyer demand: average sales per month, Jul–Sep",
-    "persistence": "Demand persistence: 1 minus the share of sales in the busiest month",
-    "depth": "Market depth: total sales this year",
+    "demand": "Recent buyer demand: average sales per month inside your budget, Jul–Sep",
+    "persistence": "Demand persistence: 1 minus the share of in-budget sales in the busiest month",
+    "depth": "Market depth: sales inside your budget this year",
     "stability": "Price consistency: 1 minus the spread of price per sqft (IQR ÷ median)",
     "momentum": "Price momentum you can rely on: the LOWER end of the 90% interval for Q1 → Q3 median price per sqft",
     "value": "Entry value: price per sqft against the Dubai South median (lower scores higher)",
-    "resale": "Resale evidence: share of sales that are resales or sales of ready units (some ready sales may be developer stock; measurable only where they exist)",
+    "resale": "Resale evidence: share of in-budget sales that are resales or sales of ready units (some ready sales may be developer stock; measurable only where they exist)",
 }
 
 PRESETS = {
@@ -82,14 +82,20 @@ def metrics(d, budget=(1_000_000, 2_500_000), stage="all", include_expo=True, se
         mom, lo, hi = _momentum(g, rng)
         iqr = g["ppsf"].quantile(.75) - g["ppsf"].quantile(.25)
         offplan = (g["reg_type"] == "Off-Plan").mean()
-        in_budget = g["price_aed"].between(*budget).mean()
+        inb = g["price_aed"].between(*budget)
+        in_budget = inb.mean()
+        # Liquidity is counted on the units inside the budget: a project's 1M flats say nothing
+        # about how easily its 5M villas sell. Price behaviour (stability, momentum, value) stays
+        # project-wide, where there is enough data to measure it.
+        gb = g[inb]
+        band_monthly = gb.groupby("ym").size()
         row = {
             "project": name, "master": g["master"].mode()[0], "sales": len(g),
             "phases": g["project"].nunique(),
             "first_sale": str(g["date"].min().date()), "months_active": int(monthly.size),
-            "demand": round(monthly.reindex(recent, fill_value=0).mean(), 1),
-            "persistence": round(1 - monthly.max() / len(g), 2),
-            "depth": len(g),
+            "demand": round(band_monthly.reindex(recent, fill_value=0).mean(), 1),
+            "persistence": round(1 - band_monthly.max() / len(gb), 2) if len(gb) else 0.0,
+            "depth": int(len(gb)),
             "stability": round(1 - iqr / g["ppsf"].median(), 2),
             # scored on the lower bound: a +7.7% point estimate with a -25%..+27% interval is noise
             "momentum": lo, "momentum_point": mom, "momentum_ci": [lo, hi] if mom is not None else None,
@@ -98,8 +104,8 @@ def metrics(d, budget=(1_000_000, 2_500_000), stage="all", include_expo=True, se
             "median_price": int(g["price_aed"].median()),
             "offplan_share": round(offplan, 2), "resale_share": round((g["procedure"] == "Delayed Sell").mean(), 3),
             # ready resales are "Sale" on a Ready unit; off-plan resales are "Delayed Sell"
-            "resale": round(((g["procedure"] == "Delayed Sell") |
-                             ((g["procedure"] == "Sale") & (g["reg_type"] == "Ready"))).mean(), 3),
+            "resale": round(((gb["procedure"] == "Delayed Sell") |
+                             ((gb["procedure"] == "Sale") & (gb["reg_type"] == "Ready"))).mean(), 3) if len(gb) else 0.0,
             "in_budget_share": round(in_budget, 2),
         }
         why = []
@@ -146,7 +152,7 @@ def score(m, weights):
     e["score"] = np.round(scores, 3)
     e["missing_criteria"] = missing
     e["confidence"] = [
-        "LOW" if r.launch_burst or r.missing_criteria else ("HIGH" if r.sales >= 200 else "MEDIUM")
+        "LOW" if r.launch_burst or r.missing_criteria else ("HIGH" if r.depth >= 200 else "MEDIUM")
         for r in e.itertuples()]
     return e.sort_values("score", ascending=False), pct, w
 
@@ -224,7 +230,8 @@ def run(preset="demand_first", weights=None, budget=(1_000_000, 2_500_000), stag
                   "weights": {k: round(v, 3) for k, v in w.items()}},
         "criteria": {k: CRITERIA[k] for k in w},
         "basis": {"rows": int(len(d)), "from": str(d["date"].min().date()), "to": str(d["date"].max().date()),
-                  "pulled": report.get("pulled_at", "")[:10], "source": "DLD open data, real sales"},
+                  "pulled": report.get("pulled_at", "")[:10], "source": "DLD open data, real sales",
+                  "in_band_sales": int(d["price_aed"].between(*budget).sum())},
         "options": options,
         "excluded": excluded.sort_values("sales", ascending=False).to_dict("records"),
         "warnings": warnings,

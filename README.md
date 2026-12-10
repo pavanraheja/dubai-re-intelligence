@@ -40,7 +40,9 @@ Solid = built, dashed = roadmap. Numbers only come from pandas. Two gates: the *
 | I want to see… | Open |
 |---|---|
 | The product thinking | [`PRODUCT.md`](PRODUCT.md): the decision it serves, requirements, decision log |
-| How it's tested as a replay loop | [`docs/REPLAY_SANDBOX.md`](docs/REPLAY_SANDBOX.md) |
+| How it's tested as a replay loop (the sandbox) | [`docs/REPLAY_SANDBOX.md`](docs/REPLAY_SANDBOX.md): three commands to try it |
+| Every incident, its fix and the guard it left | [`docs/INCIDENTS.md`](docs/INCIDENTS.md): 13 so far, with severity and how each was found |
+| Deploy, roll back, logs, what to do when an answer looks wrong | [`docs/RUNBOOK.md`](docs/RUNBOOK.md) |
 | **Question agent** (picks 1 of 7 tools) | [`ask/agent.py`](ask/agent.py), entry point [`ask.py`](ask.py) |
 | The tools that compute every number | [`ask/tools.py`](ask/tools.py) |
 | The refusal gate | [`ask/evidence.py`](ask/evidence.py): thresholds are named constants at the top |

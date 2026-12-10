@@ -48,7 +48,7 @@ Solid = built, dashed = roadmap. Numbers only come from pandas. Two gates: the *
 | The refusal gate | [`ask/evidence.py`](ask/evidence.py): thresholds are named constants at the top |
 | **Decision workbench** | [`decide/engine.py`](decide/engine.py) (ranking, confidence, fragility) · [`decide/converse.py`](decide/converse.py) (plain-language layer) |
 | **Learning loop** | [`insights/review.py`](insights/review.py) · sample output in [`insights/sample_report_2026-09-28.md`](insights/sample_report_2026-09-28.md) |
-| Evals: grader, labelled questions, latest score | [`evals/run_eval.py`](evals/run_eval.py) · [`evals/questions_*.jsonl`](evals/) · [`evals/summary.json`](evals/summary.json) |
+| Evals: how they were done (start here), grader, questions, score | [`evals/README.md`](evals/README.md) · [`evals/run_eval.py`](evals/run_eval.py) · [`evals/questions_*.jsonl`](evals/) · [`evals/summary.json`](evals/summary.json) |
 | Unit tests | [`ask/test_ask.py`](ask/test_ask.py) · [`decide/test_decide.py`](decide/test_decide.py) · [`decide/test_converse.py`](decide/test_converse.py) (numbers-from-engine check) |
 | Rules for AI agents working in this repo | [`AGENTS.md`](AGENTS.md) → [`skills/dubai-property-questions/SKILL.md`](skills/dubai-property-questions/SKILL.md) |
 | Where the data comes from | [`pipeline/fetch_dld.py`](pipeline/fetch_dld.py) · exclusions in [`pipeline/extract_report.json`](pipeline/extract_report.json) |
@@ -124,6 +124,8 @@ Q: Is Emaar South absorbing supply faster than Dubai Creek Harbour?
 Every threshold is a named constant in `ask/evidence.py`, so the rules are arguable rather than buried. An answer without stated failure conditions is a story, not a finding.
 
 ## `evals/` — how it is measured
+
+**Readable write-up: [`evals/README.md`](evals/README.md)** covers the five sets and how each was written, the two error types, results over time, the human gate, and what evals do not cover.
 
 - `questions_v1.jsonl`: 33 **dev** questions (the rules were tuned on these) and 23 **holdout** questions (written at the same time, never tuned on).
 - `questions_independent_v1.jsonl`: 40 questions written by a separate model that saw only a description of the tool, not the code. They were committed before the first run (see git history).

@@ -12,4 +12,6 @@ The short version:
 - **Evals before changes.** Add the question to `evals/` first, then run `python evals/run_eval.py` and `python ask/test_ask.py`. Missed refusals must stay at 0.
 - A person approves every new eval label. Don't edit `FIRST_CONTACT` in `evals/run_eval.py`.
 
+Running, deploying and rolling back: [`docs/RUNBOOK.md`](docs/RUNBOOK.md). Something went wrong live? Follow its steps and add a row to [`docs/INCIDENTS.md`](docs/INCIDENTS.md).
+
 Setup: `pip install -r requirements.txt`. No API key is needed; set `ANTHROPIC_API_KEY` only to try the optional Claude planner.

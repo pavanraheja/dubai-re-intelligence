@@ -62,6 +62,14 @@ Say: *"Unit tests only cover what I thought of. The loop replays what people act
 
 ---
 
+## If he asks…
+
+| Question | Open |
+|---|---|
+| "Can I try to break it?" | [`REPLAY_SANDBOX.md`](REPLAY_SANDBOX.md#try-it-three-commands-no-key-about-a-minute): three commands, and how to break it on purpose |
+| "What has gone wrong so far?" | [`INCIDENTS.md`](INCIDENTS.md): 13 incidents, 6 of them S1, each with its fix and the guard it left |
+| "How would you run this in production?" | [`RUNBOOK.md`](RUNBOOK.md): deploy, rollback, logs, and the steps when a live answer looks wrong |
+
 ## If something goes wrong live
 
 - **A reply looks wrong:** say so, and open the evidence view on the same frame. The numbers there are the engine's.

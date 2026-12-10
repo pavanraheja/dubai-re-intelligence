@@ -106,6 +106,15 @@ def test_planner_never_invents_a_tool():
             assert name in tools.TOOLS
 
 
+
+def test_a_volume_question_leads_with_sales_counts():
+    # live 10 Dec: "Sales volume by month in creek harbor" answered with price per sqft only
+    from ask.agent import render
+    a = ask("Sales volume by month in creek harbor", planner="rules")
+    assert a["focus"] == "volume"
+    assert "sales a month" in render(a).split("[price_trend]")[1].splitlines()[1]
+    assert ask("price trend in creek harbour", planner="rules")["focus"] == "price"
+
 if __name__ == "__main__":
     import sys, traceback
     fns = [v for k, v in sorted(globals().items()) if k.startswith("test_")]

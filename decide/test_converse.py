@@ -82,6 +82,42 @@ def test_nothing_fits_still_reports_the_change_and_the_market_size():
     assert b2["reply"].startswith("Changed: budget") and "sales in this budget" in b2["reply"]
 
 
+def test_a_named_developer_outside_the_frame_is_explained_not_dropped():
+    # Pavan, 10 Dec: "hayat and expo" at 4-5M showed no Expo project and said nothing about why
+    st, b = converse("I have 4-5 mil")
+    _, b2 = converse("hayat and expo", st, {"leader": b["leader"]["project"], "holds": b["holds"], "frame": b["frame"]})
+    assert "Expo City / Expo Living" in b2["reply"] and "none passes this frame" in b2["reply"]
+    assert "Hayat ranks #1" in b2["reply"]
+
+
+def test_why_a_project_ranks_is_answered_not_refused_as_causal():
+    _, b = converse("I have 4-5 mil, why hayat")
+    assert "causal" not in b["reply"] and "Hayat ranks #1" in b["reply"]
+
+
+def test_why_prices_rose_is_still_refused():
+    _, b = converse("why did prices rise in Dubai South? budget 1-2m")
+    assert "causal" in b["reply"]
+
+
+def test_under_a_budget_reads_up_to_not_zero():
+    _, b = converse("Under 2M, best entry value")
+    assert "up to AED 2M" in b["reply"] and "0M" not in b["reply"]
+
+
+def test_the_exit_paragraph_is_not_repeated_on_a_follow_up():
+    st, b = converse("I have 1-2m, I need to be able to sell in 3 years")
+    _, b2 = converse("Compare Windsor House and Terra Woods", st,
+                     {"leader": b["leader"]["project"], "holds": b["holds"], "frame": b["frame"]})
+    assert "For selling later" in b["reply"] and "For selling later" not in b2["reply"]
+    assert b2["exit"]["evidence"]          # still in the brief panel
+
+
+def test_a_named_project_outside_the_frame_says_why():
+    _, b = converse("I have 4-5 mil, what about expo valley views")
+    assert "Expo Valley Views is not in this frame" in b["reply"]
+
+
 def test_mandate_stage_and_priorities():
     st, _, _ = parse("leave Expo out, off-plan only, growth matters", {})
     assert st["frame"]["include_expo"] is False and st["frame"]["stage"] == "offplan"
@@ -129,7 +165,22 @@ def test_a_what_if_reports_what_changed():
 
 def test_exit_names_the_one_option_with_resale_evidence():
     _, b = converse("I have 4-5 mil, want to be able to exit in 3 years")
-    assert b.get("exit_note", {}).get("project") == "The Pulse Beachfront"
+    assert [e["project"] for e in b["exit"]["evidence"]] == ["The Pulse Beachfront"]
+
+
+def test_an_exit_question_is_answered_first_not_after_a_contradicting_ranking():
+    # Pavan, 10 Dec, chip "I need to be able to sell in 3 years" at 1-2M: the reply put
+    # Windsor House (no resales, off-plan) first and only then said another project had the evidence
+    _, b = converse("I have 1-2m, I need to be able to sell in 3 years")
+    r = b["reply"]
+    assert r.index("Majestique Residence") < r.index("Windsor House")
+    assert "your 3-year timeline" in r and "demand as a proxy" in r
+    assert b["verify"][1].startswith("Handover date")
+
+
+def test_exit_with_no_resale_evidence_says_so():
+    _, b = converse("I have 1.5-2m, off-plan only, I need to resell")
+    assert b["exit"]["evidence"] == [] and "none of the" in b["reply"]
 
 
 def test_a_frame_nothing_fits_says_so():

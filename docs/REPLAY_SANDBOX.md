@@ -7,7 +7,7 @@ that loop in one place.
 
 ```
  labelled past questions ──► current code ──► frozen registry extract
- (135, five sets)             (ask/)            (versioned CSV)
+ (138, five sets)             (ask/)            (versioned CSV)
           ▲                                          │
           │                                          ▼
  a person approves         grader: did it answer with the right view,
@@ -22,11 +22,11 @@ that loop in one place.
 
 | Part | Here | Why it matters |
 |---|---|---|
-| Past cases | 135 labelled questions: dev 33, holdout 23, independent 40, everyday 30, real users 9 | Each one is a question with the outcome that should happen |
+| Past cases | 138 labelled questions: dev 33, holdout 23, independent 40, everyday 30, real users 12 | Each one is a question with the outcome that should happen |
 | Fixed environment | The extract is a versioned CSV, not a live database | The same question gives the same answer at the same commit, so a score change means the code changed |
 | Grader | `outcome()` in `evals/run_eval.py` compares what the tool did with the label | Grades the action (which tool ran, or which refusal fired), not the wording |
 | Held-out cases | The holdout split was never tuned on; the independent set was written by a separate model that never saw the code, and its first-contact score is recorded once and never recomputed | The only scores worth quoting: 34/40 independent, 18/30 everyday |
-| Feedback loop | `insights/review.py` replays live questions, flags rephrase chains, proposes eval candidates | Real use finds what offline tests miss: the pooled-trend bug was caught this way |
+| Feedback loop | `insights/review.py` replays live questions, flags rephrase chains, proposes eval candidates; also replays decision-workbench conversations and flags a budget that did not take effect | Real use finds what offline tests miss: the pooled-trend bug was caught this way |
 
 ## Not every mistake costs the same
 

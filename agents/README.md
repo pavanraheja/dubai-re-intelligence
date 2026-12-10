@@ -44,21 +44,21 @@ through a person.
 |---|---|---|
 | Refusal gate | Runs **before** planning. Refuses what the data can't support (thin samples, areas not covered, year-on-year, pooled trends) | [`ask/evidence.py`](../ask/evidence.py) |
 | Planner | Picks one of 7 tools. A rule planner by default (no key, no network); optionally Claude. Either way it only names the tool | `plan_rules` / `plan_llm` in [`ask/agent.py`](../ask/agent.py) |
-| Tools | Seven pandas functions that compute every figure | [`ask/tools.py`](../ask/tools.py) |
+| Tools | Seven pandas functions that compute every figure. A volume question ("sales by month") leads with sales counts, and a month the extract only partly covers is flagged | [`ask/tools.py`](../ask/tools.py) |
 
 ### Decision workbench: its parts
 
 | Part | Job | Code |
 |---|---|---|
-| Conversation layer | Turns "under 2M, I care about demand" into a budget and weights. Only writes numbers the engine produced | [`decide/converse.py`](../decide/converse.py) |
-| Engine | Evidence per project, confidence grade, fragility test (does the top pick survive changed weights?), and what the data can't tell you | [`decide/engine.py`](../decide/engine.py) |
+| Conversation layer | Turns "under 2M, I care about demand" or just "2 mil" into a budget and weights. Says how it read the budget, and says so when it could not read one. Answers every project or developer the person names (where it ranks, or why it is not in the frame). For "I need to sell in 3 years" it answers from resale evidence first, then gives the demand ranking as a proxy. Only writes numbers the engine produced | [`decide/converse.py`](../decide/converse.py) |
+| Engine | Evidence per project, with liquidity (demand, persistence, depth, resale) counted on the units **inside the budget**; confidence grade, fragility test (does the top pick survive changed weights?), and what the data can't tell you | [`decide/engine.py`](../decide/engine.py) |
 
 ## Support agents
 
 | Agent | What it does | When it runs | Code | Skill |
 |---|---|---|---|---|
-| **Learning loop** | Reads real questions, replays them on current code, flags rephrases (a sign the answer missed), counts refusal demand, proposes new eval questions | On demand; reads recent production logs | [`insights/review.py`](../insights/review.py) | [review-learning-loop](../skills/review-learning-loop/SKILL.md) |
-| **Eval grader** | Scores the question agent on 135 labelled questions; reports missed refusals and over-refusals separately | Before every change | [`evals/run_eval.py`](../evals/run_eval.py) | [dubai-property-questions](../skills/dubai-property-questions/SKILL.md) |
+| **Learning loop** | Reads real questions, replays them on current code, flags rephrases (a sign the answer missed), counts refusal demand, proposes new eval questions. Also replays **decision-workbench conversations** and flags a budget the person gave that did not take effect (added 10 Dec, after "2 mil" was silently ignored live) | On demand; reads recent production logs | [`insights/review.py`](../insights/review.py) | [review-learning-loop](../skills/review-learning-loop/SKILL.md) |
+| **Eval grader** | Scores the question agent on 138 labelled questions (12 typed on the live site); reports missed refusals and over-refusals separately. The workbench is held by 38 unit tests (`decide/test_*.py`) | Before every change | [`evals/run_eval.py`](../evals/run_eval.py) | [dubai-property-questions](../skills/dubai-property-questions/SKILL.md) |
 | **Data pipeline** | Pulls registry sales, writes the extract and a report of what was kept and dropped | When data needs refreshing | [`pipeline/fetch_dld.py`](../pipeline/fetch_dld.py) | [refresh-data](../skills/refresh-data/SKILL.md) |
 
 ## Skills

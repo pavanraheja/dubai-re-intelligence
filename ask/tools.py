@@ -103,6 +103,17 @@ def compare_communities(months=12, areas=None):
     return result, e
 
 
+def _partial_last_month(d, e):
+    """The extract stops mid-month: the last month's sales COUNT is partial and would read as
+    a fall. Say so (found 10 Dec: Sep to the 25th looked like a 40% drop in volume)."""
+    last = d["date"].max()
+    if pd.isna(last) or last.is_month_end:
+        return None
+    e.caveats.append(f"{last:%b %Y} runs only to {last:%d %b}: its sales count is partial, "
+                     "so don't read the last month's volume as a fall")
+    return str(last.to_period("M"))
+
+
 # ── TOOL 2 ────────────────────────────────────────────────────────────────
 def price_trend(area=None, months=24):
     """Monthly median price per sqft, to show direction rather than a single number."""
@@ -119,7 +130,8 @@ def price_trend(area=None, months=24):
     dropped = len(set(d["ym"])) - len(g)
     if dropped:
         e.caveats.append(f"{dropped} month(s) dropped — fewer than 5 transactions, too thin to plot")
-    return {"area": area or "all", "monthly_median_ppsf": series, "monthly_sales": volume,
+    partial = _partial_last_month(d, e)
+    return {"area": area or "all", "monthly_median_ppsf": series, "monthly_sales": volume, "partial_month": partial,
             "first": list(series.values())[0] if series else None,
             "last": list(series.values())[-1] if series else None}, e
 
@@ -217,11 +229,12 @@ def compare_trends(months=24):
                   "change_pct": round((vals[-1] / vals[0] - 1) * 100, 1) if len(vals) >= 2 else None}
         sizes.append(int(g["txns"].sum()))
     e = ev.grade(sizes, _window(d), source)
+    partial = _partial_last_month(d, e)
     ch = [v["change_pct"] for v in out.values() if v["change_pct"] is not None]
     if len(ch) == 2 and (ch[0] > 0) != (ch[1] > 0):
         e.caveats.append("the two communities moved in opposite directions — a combined "
                          "figure would hide this, which is why none is given")
-    return {"communities": out}, e
+    return {"communities": out, "partial_month": partial}, e
 
 
 # ── TOOL 6 ────────────────────────────────────────────────────────────────

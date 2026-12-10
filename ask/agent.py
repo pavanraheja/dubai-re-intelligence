@@ -137,6 +137,10 @@ def normalise(question):
     return q
 
 
+VOLUME = re.compile(r"\b(volume|how many (sales|deals|transactions)|number of (sales|deals|transactions)|"
+                    r"sales (count|by month|per month|a month)|(deals|transactions) (by|per|a) month)\b")
+
+
 def ask(question, planner="auto"):
     """Answer a question, or refuse it. Always returns evidence."""
     question = normalise(question)
@@ -165,7 +169,9 @@ def ask(question, planner="auto"):
                                         f"{data['area'].title()} in this extract — the answer is zero")
         results.append((name, data, e))
 
-    return {"question": question,
+    # A volume question gets the same tools; the answer leads with sales counts, not price
+    # (live 10 Dec: "Sales volume by month in creek harbor" was answered in AED/sqft only).
+    return {"question": question, "focus": "volume" if VOLUME.search(question.lower()) else "price",
             "planner": "llm" if used_llm else "rules",
             "scope_refusals": refusals,
             "results": results}
@@ -187,7 +193,7 @@ def render(answer):
         if e.confidence == "INSUFFICIENT":
             out.append("  No answer given — the data does not support one.")
         else:
-            out.extend(_fmt(name, data))
+            out.extend(_fmt(name, data, answer.get("focus", "price")))
         out.append("  " + e.as_text().replace("\n", "\n  "))
         out.append("")
 
@@ -196,8 +202,19 @@ def render(answer):
     return "\n".join(out)
 
 
-def _fmt(name, d):
+def _volume_line(label, vol, partial=None):
+    ks = list(vol)
+    tail = " partial" if ks[-1] == partial else ""
+    return (f"  {label}: {vol[ks[0]]:,} sales a month ({ks[0]}) → {vol[ks[-1]]:,} ({ks[-1]}{tail}) · "
+            f"{sum(vol.values()):,} in {len(ks)} months · busiest {max(vol, key=vol.get)}")
+
+
+def _fmt(name, d, focus="price"):
     lines = []
+    if focus == "volume" and name == "price_trend" and d.get("monthly_sales"):
+        lines.append(_volume_line(d["area"].title(), d["monthly_sales"], d.get("partial_month")))
+    if focus == "volume" and name == "compare_trends":
+        lines += [_volume_line(a.title(), v["monthly_sales"], d.get("partial_month")) for a, v in d["communities"].items() if v.get("monthly_sales")]
     if name == "compare_communities":
         for area, v in d.items():
             yoy = f"{v['yoy_ppsf_pct']:+.1f}% YoY" if v["yoy_ppsf_pct"] is not None else "YoY n/a"

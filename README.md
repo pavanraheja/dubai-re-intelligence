@@ -17,8 +17,8 @@ Built by Pavan Raheja around the allocation question he worked on at Dash Capita
 | **Data** | 3,974 real residential sales across Emaar South and Dubai Creek Harbour, pulled from the land department's open-data API by a script (`pipeline/fetch_dld.py`). Every exclusion is listed in `pipeline/extract_report.json` |
 | **Answers** | Seven pandas tools: one-community snapshot, compare communities, monthly price and volume trend (one community, or both side by side, never pooled), breakdown (bedrooms, property type, off-plan vs ready, project), notable deals (latest or largest), data coverage |
 | **Refuses** | Forward-looking, causal, advice, out-of-scope, supply/absorption, and areas outside the extract |
-| **Measured** | 135 labelled questions in five sets, 9 of them typed on the live site. **First contact on 40 independently written questions: 34/40 (85%). On 30 everyday questions: 18/30 (60%)**, with no wrong refusals but 12 wrong views. After fixes all sets pass (tuned) · 0 missed refusals |
-| **Tests** | 15 unit tests on refusal and evidence behaviour · 12 on the decision engine · 11 on the conversation layer |
+| **Measured** | 137 labelled questions in five sets, 11 of them typed on the live site. **First contact on 40 independently written questions: 34/40 (85%). On 30 everyday questions: 18/30 (60%)**, with no wrong refusals but 12 wrong views. After fixes all sets pass (tuned) · 0 missed refusals |
+| **Tests** | 15 unit tests on refusal and evidence behaviour · 13 on the decision engine · 17 on the conversation layer |
 
 ## Architecture
 
@@ -54,8 +54,8 @@ python evals/run_eval.py            # score every labelled question
 python ask/test_ask.py              # 15 unit tests
 python pipeline/fetch_dld.py        # re-pull the real data (1 Jan this year → today)
 python pipeline/fetch_dubai_south.py  # project-level Dubai South extract for the workbench
-python decide/test_decide.py        # 12 tests: thin projects never ranked, budget, stress, gaps
-python decide/test_converse.py      # 11 tests: understands budgets and priorities; never writes a number the engine didn't produce
+python decide/test_decide.py        # 13 tests: thin projects never ranked, liquidity counted inside the budget, stress, gaps
+python decide/test_converse.py      # 17 tests: understands budgets (ranges and single amounts) and priorities, says when it cannot read one; never writes a number the engine didn't produce
 python insights/review.py           # read live logs → rephrase chains, refusal demand, eval candidates
 ```
 

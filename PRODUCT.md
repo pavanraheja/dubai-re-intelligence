@@ -33,7 +33,7 @@ Answering questions is not the job; making a decision is. The workbench at [/dec
 - **94% of 2026 Dubai South sales are first sales from developers; resales are 0.7%.** Exit liquidity cannot be measured yet, so the default preset is labelled honestly: *demand first, as a proxy for liquidity*, and "exit liquidity" is the first gap on every project.
 - **Launch bursts look like demand.** Golf Fields sold all 181 units in one month, so demand *persistence* is a criterion and launch-only projects get LOW confidence.
 - **Momentum is mostly noise over nine months.** Only one project (South Square) has a Q1 → Q3 interval above zero, so momentum is scored on the lower end of its 90% interval and the growth preset says how little it can rely on.
-- **Under "demand first", the top is a coin flip:** the leader comes first in about half of plausible weightings. The tool says so, and the memo tells the committee to decide on the gaps, not the score. Excluding Expo City from the mandate makes Windsor House lead in every weighting.
+- **Liquidity has to be counted on the units you'd buy.** The first version scored demand on every sale of a project, so at 1–2M Expo Valley Views looked like a coin flip with Windsor House (51% vs 45%) on demand that came mostly from units above the budget: only 33% of its sales are in that band. Demand, persistence, depth and resale are now counted inside the budget (10 Dec). At 1–2M Windsor House leads in 96% of weightings; at 4–5M Hayat still leads, because its 4.9M median townhouses *are* that band. When the top is not settled, the tool still says so and the memo tells the committee to decide on the gaps, not the score.
 
 ## From committee questions to requirements
 | What the committee actually asked | Requirement it became |
@@ -91,6 +91,7 @@ Privacy: no IP or identifying data is logged, and visitors' questions are never 
 ## Decision log
 | Date | Decision | Basis |
 |---|---|---|
+| 10 Dec 2026 | Workbench reads a single amount as a budget ("2 mil", "I have 6 million", "AED 2,000,000"), says how it read it, and says so when it could not read one; liquidity criteria counted on in-budget sales; "compare both" is never narrowed to one community | Live session: after a 4–5M question, "2 mil", "2 mil price" and "4 mil budget" were silently ignored, so Hayat stayed on screen whatever the budget. Checking the engine then showed demand was counted across a project's whole price range. Real-user set 9/9 → 11/11; 45 tests |
 | 2025 | Two communities, not all of Dubai | These were the two Dash Capital invested in; an all-of-Dubai view had no decision attached |
 | 25 Sep 2026 | Add the agent layer: the model picks the tool, never the number | A chatbot on a dataset is easy; making it say "I don't know" in the right places is the product |
 | 27 Sep 2026 | Refuse supply and absorption questions | Self-review: the flagship demo question could not actually be answered from sales data |
@@ -122,7 +123,7 @@ Five rules decide the order, and they matter more than the scores:
 | Numeric-accuracy tests: reconcile answers against an independent calculation. The eval sets check routing and refusals, not that a median is right | 3 | 1 | 2 | 1 | ~½ day, $0 | **Now** (rule 1) |
 | Robust trend: Q1 vs Q3 medians with a bootstrap interval, instead of January vs September | 3 | 1 | 2 | 1 | ~½ day, $0 | **Done in the workbench** (30 Sep); still to apply to the Q&A trend view |
 | Learning loop on a schedule, so no logs are lost | 2 | – | 1 | 1 | ~1–2 hours, $0 | **Now** (rule 2) |
-| LLM planner benchmarked on all eval questions (135 today), as a constrained classifier with a versioned prompt | 2 | 2 | 2 | 2 | ~1 day; about $0.11 per 100 questions on Claude Sonnet 5, $0.06 on Claude Haiku 4.5 (list prices, ~400 in / 30 out tokens, excluding thinking); needs an API key | **Next**, ships only if missed refusals stay 0 |
+| LLM planner benchmarked on all eval questions (137 today), as a constrained classifier with a versioned prompt | 2 | 2 | 2 | 2 | ~1 day; about $0.11 per 100 questions on Claude Sonnet 5, $0.06 on Claude Haiku 4.5 (list prices, ~400 in / 30 out tokens, excluding thinking); needs an API key | **Next**, ships only if missed refusals stay 0 |
 | Nightly data pull and redeploy | 2 | 0 | 2 | 1 | ~½ day, $0 on free tiers | **Next** |
 | Historic data, so year-on-year becomes answerable | 1 | 1 | 3 | 3 | source and price unknown | **Spike** (rule 4) |
 | Supply data, so "absorbing supply?" becomes answerable | 1 | 1 | 3 | 3 | source unknown; new evidence rules | **Spike** (rule 4) |

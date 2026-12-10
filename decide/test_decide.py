@@ -26,6 +26,17 @@ def test_budget_excludes_out_of_band_projects():
     assert "AZIZI VENICE" in [o["project"] for o in run(budget=(300_000, 1_000_000))["options"]]
 
 
+def test_liquidity_is_counted_on_the_units_inside_the_budget():
+    # A project's 1M flats say nothing about how easily its 5M villas sell.
+    from decide.engine import load
+    d = load()
+    band = (1_000_000, 2_000_000)
+    for o in run(budget=band)["options"]:
+        g = d[d["project_group"] == o["project"]]
+        assert o["depth"] == int(g["price_aed"].between(*band).sum()), o["project"]
+        assert o["sales"] == len(g)            # the project total stays visible as context
+
+
 def test_weights_are_normalised_and_order_is_deterministic():
     a = run(weights={"demand": 2, "persistence": 2})
     b = run(weights={"demand": 1, "persistence": 1})

@@ -62,25 +62,48 @@ def _amount(x, unit):
     return x * 1e6         # "4", "4m", "4 mil", "4 million"
 
 
-def parse_budget(q):
+NOT_MONEY = r"^\s*(year|yr|month|mo\b|bed|br\b|%|percent|sq|scenario|option|project|leader|bhk)"
+SINGLE_FLOOR = .75     # "I have 2 million" = a band of 1.5M to 2M: up to what they have, not far below it
+
+
+def _parse_budget(q):
+    """(band, how it was read) or (None, None). 'single' and 'around' bands are assumptions
+    the reply states, so the person can correct them."""
     q = q.lower().replace("–", "-").replace("aed", " ")
-    U = r"\s*(k|m|mn|mil|million|millions)?\b"
+    U = r"\s*(k|m|mn|mi|mil|mln|million|millions)?\b"
     n = r"(\d[\d,]*(?:\.\d+)?)"
     r = re.search(n + U + r"\s*(?:-|to|and)\s*" + n + U, q)
-    if r and not re.search(r"^\s*(year|yr|month|bed|br)", q[r.end():]):
+    if r and not re.search(NOT_MONEY, q[r.end():]):
         unit = r.group(4) or r.group(2)
-        return [_amount(r.group(1), unit), _amount(r.group(3), unit)]
+        return [_amount(r.group(1), unit), _amount(r.group(3), unit)], "range"
     r = re.search(r"(?:under|below|up to|upto|max(?:imum)?|less than|within)\s*" + n + U, q)
     if r:
-        return [0, _amount(r.group(1), r.group(2))]
+        return [0, _amount(r.group(1), r.group(2))], "range"
     r = re.search(r"(?:over|above|at least|min(?:imum)?|more than|from)\s*" + n + U, q)
     if r and (r.group(2) or "m" in q[r.end():r.end() + 2]):
-        return [_amount(r.group(1), r.group(2)), 50e6]
-    r = re.search(r"(?:around|about|roughly|budget(?: of| is)?)\s*" + n + U, q)
+        return [_amount(r.group(1), r.group(2)), 50e6], "range"
+    r = re.search(r"(?:around|about|roughly)\s*" + n + U, q)
     if r:
         a = _amount(r.group(1), r.group(2))
-        return [a * .8, a * 1.2]
-    return None
+        return [a * .8, a * 1.2], "around"
+    # one amount: only when it is clearly money (a unit, or written out in AED)
+    for r in re.finditer(n + U, q):
+        if re.search(NOT_MONEY, q[r.end():]):
+            continue
+        if r.group(2) or float(r.group(1).replace(",", "")) >= 10_000:
+            a = _amount(r.group(1), r.group(2))
+            return [a * SINGLE_FLOOR, a], "single"
+    return None, None
+
+
+def parse_budget(q):
+    return _parse_budget(q)[0]
+
+
+def _unread_number(q):
+    """A number that looks meant as a budget but could not be read, e.g. 'make it 2.5'."""
+    return bool(re.search(r"\d", q) and re.search(
+        r"\b(budget|spend|have|had|make it|change|aed|afford|price range)\b|^\s*[\d.,]+\s*\??$", q))
 
 
 def parse(message, state):
@@ -93,9 +116,16 @@ def parse(message, state):
 
     if re.search(r"\b(reset|start over|clear)\b", q):
         return {"frame": {"budget": DEFAULT_BUDGET, "stage": "all", "include_expo": True}, "priorities": []}, "reset", []
-    b = parse_budget(q)
+    b, how = _parse_budget(q)
+    st.pop("budget_read", None)
     if b:
         st["frame"]["budget"] = sorted(b)
+        if how in ("single", "around"):
+            st["budget_read"] = how
+    elif _unread_number(q):
+        lo, hi = st["frame"]["budget"]
+        notes.append(f"I did not read a budget in that, so the frame stays at AED {m(lo)} to {m(hi)}. "
+                     "Give it with a unit, for example a range in million")
     if re.search(r"\b(no|exclude|without|leave out|drop|not)\b[^.]{0,20}\bexpo\b|\bexpo\b[^.]{0,12}\b(out|excluded)\b", q):
         st["frame"]["include_expo"] = False
     elif re.search(r"\b(include|with|add|allow)\b[^.]{0,12}\bexpo\b", q):
@@ -155,14 +185,14 @@ def _strong(o, c, opts):
 def _why(o, w, opts=None):
     """Up to three weighted criteria the project is genuinely strong on, with raw numbers.
     A criterion it is weak on is never offered as a reason."""
-    raw = {"demand": f"{num(o['demand'])} sales a month recently",
-           "persistence": f"{pct(o['persistence'])} of its sales outside its busiest month",
-           "depth": f"{num(o['sales'])} sales this year",
+    raw = {"demand": f"{num(o['demand'])} sales a month recently inside your budget",
+           "persistence": f"{pct(o['persistence'])} of its in-budget sales outside its busiest month",
+           "depth": f"{num(o['depth'])} sales inside your budget this year",
            "stability": f"prices within a tight range ({pct(o['stability'])} consistency)",
            "momentum": (f"price per sqft {_signed(o['momentum_point'])} from Q1 to Q3"
                         if o.get("momentum_point") is not None else None),
            "value": f"AED {num(o['median_ppsf'])} per sqft",
-           "resale": f"{pct(o['resale'])} of its sales are resales or ready sales"}
+           "resale": f"{pct(o['resale'])} of its in-budget sales are resales or ready sales"}
     ranked = sorted((c for c in w if raw.get(c) and (opts is None or _strong(o, c, opts))), key=lambda c: -w[c])
     return [raw[c] for c in ranked[:3]]
 
@@ -203,9 +233,22 @@ def brief(message, state, previous=None):
                    "priorities": [PRIORITY_LABEL[p] for p in (st["priorities"] or ["demand"])],
                    "assumed_priority": not st["priorities"]},
          "count": len(opts), "notes": notes, "warnings": r["warnings"], "intent": intent,
-         "basis": r["basis"], "weights": r["frame"]["weights"]}
+         "basis": r["basis"], "weights": r["frame"]["weights"], "budget_read": st.get("budget_read")}
+    if previous and previous.get("frame"):
+        pf, nf = previous["frame"], b["frame"]
+        diff = []
+        if pf.get("budget") != nf["budget"]:
+            diff.append(f"budget AED {nf['budget'][0]} to {nf['budget'][1]}")
+        if pf.get("stage") != nf["stage"]:
+            diff.append({"offplan": "off-plan only", "ready": "ready only"}.get(nf["stage"], "any stage"))
+        if pf.get("include_expo") != nf["include_expo"]:
+            diff.append(f"Expo City {'in' if nf['include_expo'] else 'out'}")
+        if pf.get("priorities") != nf["priorities"]:
+            diff.append("priority " + " and ".join(nf["priorities"]))
+        b["frame_changes"] = diff
     if not opts:
         b["status"] = "none"
+        b["in_band_sales"] = num(r["basis"]["in_band_sales"])
         return st, b, r
     lead = opts[0]
     holds = r["stress"]["leader_holds"]
@@ -229,18 +272,6 @@ def brief(message, state, previous=None):
         best_resale = max(opts, key=lambda o: o["resale"])
         if best_resale["project"] != lead["project"] and best_resale["resale"] >= .3:
             b["exit_note"] = {"project": best_resale["project"].title(), "resale": pct(best_resale["resale"])}
-    if previous and previous.get("frame"):
-        pf, nf = previous["frame"], b["frame"]
-        diff = []
-        if pf.get("budget") != nf["budget"]:
-            diff.append(f"budget AED {nf['budget'][0]} to {nf['budget'][1]}")
-        if pf.get("stage") != nf["stage"]:
-            diff.append({"offplan": "off-plan only", "ready": "ready only"}.get(nf["stage"], "any stage"))
-        if pf.get("include_expo") != nf["include_expo"]:
-            diff.append(f"Expo City {'in' if nf['include_expo'] else 'out'}")
-        if pf.get("priorities") != nf["priorities"]:
-            diff.append("priority " + " and ".join(nf["priorities"]))
-        b["frame_changes"] = diff
     if previous and previous.get("leader"):
         b["changed"] = {"before": previous["leader"], "before_holds": previous.get("holds"),
                         "leader_changed": previous["leader"] != b["leader"]["project"]}
@@ -292,10 +323,22 @@ def template_reply(b):
     else:
       lines.append(f"Frame: {frame}. Priority: {pri}" +
                    (" (my default; tell me if growth, value or being able to sell later matters more)." if f["assumed_priority"] else "."))
+    if b.get("budget_read") == "single":
+        lines.append(f"I read your amount as a budget up to AED {f['budget'][1]}, from AED {f['budget'][0]}; give a range to change that.")
+    elif b.get("budget_read") == "around":
+        lines.append(f"I read 'around' as AED {f['budget'][0]} to {f['budget'][1]}; give a range to change that.")
     if b["status"] == "none":
-        lines.append("No project passes this frame. Widen the budget or the stage.")
+        lines.append(f"No project passes this frame: Dubai South had {b['in_band_sales']} sales in this budget "
+                     "this year, too few in any one project to rank. Widen the budget or the stage.")
         return " ".join(lines)
     L = b["leader"]
+    if b["count"] == 1:
+        lines.append(f"Only {L['project']} has enough sales in this budget, so there is nothing to rank it against. "
+                     "The brief shows its evidence and gaps; widen the band to see the alternatives.")
+        if L["tradeoffs"]:
+            lines.append(f"Main trade-off: {L['tradeoffs'][0]}.")
+        lines.append("I don't pick: the brief has the why, the trade-offs and what to verify.")
+        return " ".join(lines)
     if b["count"] <= 3:
         lines.append(f"Only {b['count']} projects fit.")
     word = {"settled": "The data settles it", "leaning": "The data leans one way",
@@ -308,7 +351,7 @@ def template_reply(b):
     if b.get("exit_note"):
         e = b["exit_note"]
         lines.append(f"If selling later matters most, {e['project']} is the one option with resale evidence "
-                     f"({e['resale']} of its sales).")
+                     f"({e['resale']} of its sales in your budget).")
     ch = b.get("changed")
     if ch:
         lines.append(f"Compared with before: the leader changed from {ch['before']}." if ch["leader_changed"]

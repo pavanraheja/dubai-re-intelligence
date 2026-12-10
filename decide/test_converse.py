@@ -36,6 +36,52 @@ def test_years_and_bedrooms_are_not_budgets():
     assert parse_budget("a 2-3 bed apartment") is None
 
 
+def test_a_single_amount_is_a_budget_up_to_that_amount():
+    # Pavan, Dec: "I have 2 million" after a 4-5M question was ignored and Hayat stayed on screen
+    for q in ["I have 2 million", "change budget to 2m", "AED 2,000,000", "my budget: 2M",
+              "what if I had 2 million?", "I can spend 2m", "2m budget"]:
+        assert parse_budget(q) == [1.5e6, 2e6], (q, parse_budget(q))
+    assert parse_budget("3 million") == [2.25e6, 3e6]
+    # the exact phrases from the live session, 10 Dec, that left the old frame on screen
+    assert parse_budget("2 mil") == parse_budget("2 mil price") == [1.5e6, 2e6]
+    assert parse_budget("4 mil budget") == [3e6, 4e6]
+    assert parse_budget("2-3mi") == [2e6, 3e6]
+    assert parse_budget("500k") == [375e3, 500e3]
+
+
+def test_single_numbers_that_are_not_money_stay_out():
+    for q in ["sell in 3 years", "a 2 bed", "top 3", "compare the 2 leaders", "50% resale"]:
+        assert parse_budget(q) is None, q
+
+
+def test_changing_the_budget_moves_the_answer():
+    st, b = converse("I have 4-5 mil")
+    assert b["leader"]["project"] == "Hayat"
+    for q in ["I have 1.5 million", "change budget to 2m", "what about 1 to 2 million"]:
+        st2, b2 = converse(q, st, {"leader": b["leader"]["project"], "holds": b["holds"], "frame": b["frame"]})
+        assert b2["frame"]["budget"] != b["frame"]["budget"], q
+        assert b2["leader"]["project"] != "Hayat", q
+        assert "Changed: budget" in b2["reply"], q
+
+
+def test_a_number_it_cannot_read_is_said_not_ignored():
+    st, b = converse("I have 4-5 mil")
+    _, b2 = converse("make it 2.5", st, {"leader": b["leader"]["project"], "holds": b["holds"], "frame": b["frame"]})
+    assert "did not read a budget" in b2["reply"] and "AED 4M to 5M" in b2["reply"]
+
+
+def test_one_option_is_not_called_a_settled_ranking():
+    _, b = converse("I have 5-8 million")
+    assert b["count"] == 1 and "nothing to rank it against" in b["reply"] and "settles" not in b["reply"]
+
+
+def test_nothing_fits_still_reports_the_change_and_the_market_size():
+    st, b = converse("I have 4-5 mil")
+    _, b2 = converse("change budget to 9 million", st, {"leader": b["leader"]["project"], "holds": b["holds"],
+                                                         "frame": b["frame"]})
+    assert b2["reply"].startswith("Changed: budget") and "sales in this budget" in b2["reply"]
+
+
 def test_mandate_stage_and_priorities():
     st, _, _ = parse("leave Expo out, off-plan only, growth matters", {})
     assert st["frame"]["include_expo"] is False and st["frame"]["stage"] == "offplan"

@@ -32,6 +32,8 @@ that stops "rent" firing inside "current"), then run `python evals/run_eval.py` 
 `test_rent_inside_current_is_not_out_of_scope` fails. Neither layer covers everything on its own,
 which is why there are both. Undo the change afterwards.
 
+How each set was written, and the scores over time: [`evals/README.md`](../evals/README.md).
+
 ## The parts
 
 | Part | Here | Why it matters |

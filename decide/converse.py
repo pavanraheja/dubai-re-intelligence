@@ -7,8 +7,8 @@ the product holds: words can be generated, numbers cannot. Every number in a rep
 from the engine's output; test_converse.py checks that, and the optional Claude narrator is
 held to the same check, falling back to the template when it fails.
 """
-import json, os, re
-from decide.engine import run, PRESETS, CRITERIA
+import functools, json, os, re
+from decide.engine import run, load, PRESETS, CRITERIA
 from ask import evidence
 
 DEFAULT_BUDGET = [1_000_000, 2_500_000]
@@ -106,6 +106,17 @@ def _unread_number(q):
         r"\b(budget|spend|have|had|make it|change|aed|afford|price range)\b|^\s*[\d.,]+\s*\??$", q))
 
 
+@functools.lru_cache(maxsize=1)
+def _project_tokens():
+    names = {p.lower() for p in load()["project_group"].unique() if p != "UNNAMED"}
+    return names, {t for n in names for t in n.split() if len(t) > 3 and t not in GENERIC}
+
+
+def _names_project(q):
+    names, tokens = _project_tokens()
+    return any(n in q for n in names) or any(re.search(rf"\b{re.escape(t)}\b", q) for t in tokens)
+
+
 def parse(message, state):
     """Update the frame from one message. Returns (state, intent, notes)."""
     q = message.lower().strip()
@@ -146,13 +157,18 @@ def parse(message, state):
         intent = "compare"
     elif re.search(r"\b(memo|write it up|write up|document the decision)\b", q):
         intent = "memo"
-    elif re.search(r"^(why|tell me about|what about|more on|details? (on|for))\b", q):
+    elif re.search(r"\b(why|tell me about|what about|more on|details? (on|for))\b", q) and _names_project(q):
         intent = "project"
 
     # the evidence contract still applies to anything asked here
     for r in evidence.scope_refusals(message):
+        if intent == "project" and r.startswith("causal"):
+            continue          # "why windsor house" asks why it ranks where it does, which the brief answers
         if r.startswith(("forward-looking", "causal")) or "out of scope" in r or r.startswith("supply"):
             notes.append(r)
+    h = re.search(r"\b(\d+)\s*(?:years?|yrs?)\b", q)
+    if h:
+        st["horizon_years"] = int(h.group(1))
     if re.search(r"\b(yield|rent)", q):
         notes.append("rental yield is not in sales records; it stays on the verify list")
     return st, intent, notes
@@ -222,6 +238,44 @@ def _find(options, q):
     return hits
 
 
+MASTERS = {"expo": "Expo City / Expo Living", "emaar": "Emaar South"}
+GENERIC = {"expo", "city", "living", "residences", "residence", "views", "view", "south", "dubai", "emaar",
+           "the", "golf", "gardens", "park", "villas", "house", "tower", "towers", "phase", "by"}
+
+
+def _named(message, opts, r, frame):
+    """Every project or master developer the person names gets an answer: where it ranks,
+    or why it is not in this frame. Found live, 10 Dec: 'hayat and expo' at 4-5M showed no
+    Expo project and said nothing, so the request looked ignored."""
+    q = message.lower()
+
+    def hit(p):
+        pl = p.lower()
+        return pl in q or any(len(t) > 3 and t not in GENERIC and re.search(rf"\b{re.escape(t)}\b", q)
+                              for t in pl.split())
+    out = []
+    for i, o in enumerate(opts):
+        if hit(o["project"]):
+            out.append(f"{o['project'].title()} ranks #{i + 1} of {len(opts)} and comes first in "
+                       f"{pct(o['p_first'])} of scenarios.")
+    for x in r["excluded"]:
+        if x["project"] != "UNNAMED" and hit(x["project"]):
+            out.append(f"{x['project'].title()} is not in this frame: {'; '.join(x['excluded_because'])} "
+                       f"({num(x['depth'])} of its {num(x['sales'])} sales are in your budget).")
+    for key, master in MASTERS.items():
+        if not re.search(rf"\b{key}\b", q) or (master.startswith("Expo") and not frame["include_expo"]):
+            continue
+        ranked = [o for o in opts if o["master"] == master]
+        if ranked:
+            out.append(f"{master}: {len(ranked)} of its projects pass this frame; the highest is "
+                       f"{ranked[0]['project'].title()} at #{opts.index(ranked[0]) + 1}.")
+        else:
+            ex = [x for x in r["excluded"] if x["master"] == master]
+            out.append(f"{master}: none passes this frame; {num(sum(x['depth'] for x in ex))} of its "
+                       f"{num(sum(x['sales'] for x in ex))} sales this year are in your budget.")
+    return out[:4]
+
+
 def brief(message, state, previous=None):
     st, intent, notes = parse(message, state)
     f = st["frame"]
@@ -246,6 +300,7 @@ def brief(message, state, previous=None):
         if pf.get("priorities") != nf["priorities"]:
             diff.append("priority " + " and ".join(nf["priorities"]))
         b["frame_changes"] = diff
+    b["named"] = _named(message, opts, r, f) if intent != "compare" else []
     if not opts:
         b["status"] = "none"
         b["in_band_sales"] = num(r["basis"]["in_band_sales"])
@@ -267,11 +322,19 @@ def brief(message, state, previous=None):
                    "new_leader": x["new_leader"].title()} for x in r["stress"]["flips"][:3]],
         "verify": (lead["gaps"][:1] if lead["launch_burst"] else []) + r["global_gaps"][:4],
     })
-    # the exit case: the one project with resale evidence may not lead, but it must be named
+    # The exit case is answered first, from the resale evidence itself; the demand ranking is a
+    # proxy and is labelled as one. (Live, 10 Dec: the ranking led with an off-plan project with
+    # no resales, then named the project that had them: an answer to a different question.)
     if "exit" in st["priorities"]:
-        best_resale = max(opts, key=lambda o: o["resale"])
-        if best_resale["project"] != lead["project"] and best_resale["resale"] >= .3:
-            b["exit_note"] = {"project": best_resale["project"].title(), "resale": pct(best_resale["resale"])}
+        ev = [o for o in sorted(opts, key=lambda o: -o["resale"]) if o["resale"] >= .3]
+        b["exit"] = {"evidence": [{"project": o["project"].title(), "resale": pct(o["resale"]),
+                                   "sales": num(o["depth"])} for o in ev[:3]],
+                     "with_evidence": len(ev), "count": len(opts)}
+        rest = [g for g in r["global_gaps"] if not g.startswith(("Exit", "Handover"))]
+        b["verify"] = ([g for g in b["verify"] if g.startswith("Only launch")] +
+                       [g for g in r["global_gaps"] if g.startswith("Exit")] +
+                       [g for g in r["global_gaps"] if g.startswith("Handover")] + rest[1:3])
+    b["horizon"] = st.get("horizon_years")
     if previous and previous.get("leader"):
         b["changed"] = {"before": previous["leader"], "before_holds": previous.get("holds"),
                         "leader_changed": previous["leader"] != b["leader"]["project"]}
@@ -308,6 +371,20 @@ def _suggest(b, st):
 
 
 # ── the reply, built only from the brief ─────────────────────────────────
+def _exit_line(b):
+    e, h = b["exit"], b.get("horizon")
+    when = f"your {h}-year timeline" if h else "when you plan to sell"
+    if not e["evidence"]:
+        return (f"For selling later: none of the {e['count']} projects here shows resales or ready-unit sales in "
+                f"your budget, so how easily they resell is not in the data; check each handover date against {when}.")
+    names = ", ".join(f"{x['project']} ({x['resale']} of its {x['sales']} sales in your budget)" for x in e["evidence"])
+    verb = "shows" if e["with_evidence"] == 1 else "show"
+    return (f"For selling later: {e['with_evidence']} of the {e['count']} projects here {verb} resale or ready-unit "
+            f"sales in your budget: {names}. The rest have only first sales from the developer, so how easily they "
+            f"resell is not in the data; check each handover date against {when}.")
+
+
+
 def template_reply(b):
     f = b["frame"]
     lines = []
@@ -327,6 +404,9 @@ def template_reply(b):
         lines.append(f"I read your amount as a budget up to AED {f['budget'][1]}, from AED {f['budget'][0]}; give a range to change that.")
     elif b.get("budget_read") == "around":
         lines.append(f"I read 'around' as AED {f['budget'][0]} to {f['budget'][1]}; give a range to change that.")
+    # "why windsor house" gets its own project line below; don't say its rank twice
+    own = b["project"]["project"] if b.get("project") else None
+    lines.extend(n for n in b.get("named", []) if not (own and n.startswith(own)))
     if b["status"] == "none":
         lines.append(f"No project passes this frame: Dubai South had {b['in_band_sales']} sales in this budget "
                      "this year, too few in any one project to rank. Widen the budget or the stage.")
@@ -341,17 +421,18 @@ def template_reply(b):
         return " ".join(lines)
     if b["count"] <= 3:
         lines.append(f"Only {b['count']} projects fit.")
+    if b.get("exit"):
+        lines.append(_exit_line(b))
     word = {"settled": "The data settles it", "leaning": "The data leans one way",
             "contested": "The data does not settle it"}[b["status"]]
-    lines.append(f"{word}: {L['project']} comes first in {b['holds']} of 2,000 scenarios.")
+    proxy = (("On demand as a proxy for liquidity, plus resale evidence, " if b["exit"]["evidence"]
+              else "On demand as a proxy for liquidity, ") if b.get("exit") else "")
+    lines.append(f"{proxy}{word[0].lower() if proxy else word[0]}{word[1:]}: {L['project']} comes first in "
+                 f"{b['holds']} of 2,000 scenarios.")
     if b["status"] != "settled" and b.get("runner_up"):
         lines.append(f"{b['runner_up']['project']} comes first in {b['runner_up']['first_in']}, a real alternative.")
     if L["tradeoffs"]:
         lines.append(f"Main trade-off: {L['tradeoffs'][0]}.")
-    if b.get("exit_note"):
-        e = b["exit_note"]
-        lines.append(f"If selling later matters most, {e['project']} is the one option with resale evidence "
-                     f"({e['resale']} of its sales in your budget).")
     ch = b.get("changed")
     if ch:
         lines.append(f"Compared with before: the leader changed from {ch['before']}." if ch["leader_changed"]

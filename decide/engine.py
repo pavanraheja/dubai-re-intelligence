@@ -198,7 +198,7 @@ def run(preset="demand_first", weights=None, budget=(1_000_000, 2_500_000), stag
     for o in options:
         o["gaps"] = (["Only launch demand observed: over 60% of sales came in one month"]
                      if o["launch_burst"] else []) + GAPS
-    excluded = m[m["excluded_because"].str.len() > 0][["project", "sales", "excluded_because"]]
+    excluded = m[m["excluded_because"].str.len() > 0][["project", "master", "sales", "depth", "excluded_because"]]
     warnings = []
     stages = {o["offplan_share"] >= .5 for o in options}
     if len(stages) == 2:

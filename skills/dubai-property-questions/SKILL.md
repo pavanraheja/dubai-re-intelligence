@@ -73,7 +73,7 @@ Any change to refusals, routing or tools follows the same loop.
    ```bash
    python evals/run_eval.py     # must report: missed refusals 0
    python ask/test_ask.py       # 16 unit tests
-   python decide/test_decide.py # 13 engine tests (if you touched decide/)
+   python decide/test_decide.py # 14 engine tests (if you touched decide/)
    python decide/test_converse.py  # 25 conversation tests: budgets, named projects, exit questions
    ```
    A **missed refusal** (answering what should have been refused) is the expensive error and must stay at 0. An over-refusal or wrong tool is annoying, not dangerous, but still has to be fixed before merging.

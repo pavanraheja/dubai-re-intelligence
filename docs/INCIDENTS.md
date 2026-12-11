@@ -33,10 +33,11 @@ Severity follows the cost to someone acting on the answer, the same ranking the 
 | 11 | 10 Dec 2026 | S2 | "hayat and expo": Expo was not mentioned at all | Live use | Every named project or developer is answered: its rank, or why it is not in the frame | `test_a_named_developer_outside_the_frame_is_explained_not_dropped`, `test_a_named_project_outside_the_frame_says_why` |
 | 12 | 10 Dec 2026 | S2 | The "I need to sell in 3 years" chip gave a demand ranking that did not address selling | Live use | Exit question answered first from resale evidence; demand labelled as a proxy | `test_an_exit_question_is_answered_first_not_after_a_contradicting_ranking`, `test_exit_with_no_resale_evidence_says_so` |
 | 13 | 10 Dec 2026 | S3 | "Sales volume by month" led with price per sqft; September's partial count could read as a fall | Live use | Volume questions lead with sales counts; the partial month is flagged | `test_a_volume_question_leads_with_sales_counts` |
+| 14 | 11 Dec 2026 | S3 | Evidence view: a slider was labelled "undefined" (the resale criterion had no label), and the table showed only a median price, hiding that Hayat's sales run 4.1M–6.35M with 45% inside a 4–5M budget | Live use: a person asked "why is there no price range?" | Label added; price range (middle 80%) and in-budget share shown for every project; [`SCORING.md`](SCORING.md) explains the score with this frame | `test_every_option_shows_its_price_range_and_in_budget_share` |
 
 ## What the log says
 
-- **13 incidents, 6 of them S1.** All were caught in self-review, by the first eval run, or in the builder's own live sessions. This is a demo, not a tool in use for real decisions, which is exactly why the S1s had to be found before it could be one.
-- **Real use finds what tests miss.** Eight of the 13 were found by someone using it (#5–9, #11–13). That is why the learning loop exists and why it now replays workbench conversations as well as questions.
+- **14 incidents, 6 of them S1.** All were caught in self-review, by the first eval run, or in the builder's own live sessions. This is a demo, not a tool in use for real decisions, which is exactly why the S1s had to be found before it could be one.
+- **Real use finds what tests miss.** Nine of the 14 were found by someone using it (#5–9, #11–14). That is why the learning loop exists and why it now replays workbench conversations as well as questions.
 - **Every incident except #1 left an automated guard.** The open gap is the legacy dashboard, which has no tests.
 - **The silent failure is the worst kind.** #9 did not look broken; it answered confidently, for a different question. Since 10 Dec, a number the workbench cannot read is reported, never dropped.

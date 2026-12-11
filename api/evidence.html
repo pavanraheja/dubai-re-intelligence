@@ -24,6 +24,8 @@ label{font-size:12px;color:var(--muted);display:grid;gap:4px}
 select,input[type=number]{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
 .presets{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
 .presets button{font:inherit;font-size:14px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
+.objective{border-left:3px solid var(--accent);padding:2px 0 2px 12px;margin:0 0 14px;font-size:14px}
+.objective p{margin:4px 0}
 .presets button.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 .sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px 22px}
 .sl{display:grid;grid-template-columns:1fr 36px;gap:2px 8px;align-items:center;font-size:13px}
@@ -83,7 +85,9 @@ details summary{cursor:pointer;color:var(--muted)}
 
   <div class="card">
     <h2>2 · Set what matters</h2>
+    <p class="muted" style="font-size:13px;margin:0 0 6px">Pick the investor objective closest to yours, then adjust the weights. Each one says what it optimises for and what to watch.</p>
     <div class="presets" id="presets"></div>
+    <div id="objective" class="objective"></div>
     <div class="sliders" id="sliders"></div>
   </div>
 
@@ -149,9 +153,15 @@ function sliders() {
   }));
 }
 function paintPresets() {
-  $("#presets").innerHTML = Object.entries(META.presets).map(([k, p]) =>
+  // fixed order (the JSON arrives with keys sorted): default first, then the objectives
+  const ORDER = ["demand_first", "exit", "growth", "value", "safety"];
+  $("#presets").innerHTML = ORDER.filter(k => META.presets[k]).map(k => [k, META.presets[k]]).map(([k, p]) =>
     `<button data-p="${k}" class="${k === preset ? "on" : ""}">${esc(p.label)}</button>`).join("") +
     (preset === "custom" ? `<button class="on">Custom</button>` : "");
+  const p = META.presets[preset];
+  $("#objective").innerHTML = p
+    ? `<p><b>Objective:</b> ${esc(p.objective)}</p><p class="muted"><b>Watch:</b> ${esc(p.watch)}</p>`
+    : `<p class="muted">Custom weights: you have moved away from a named objective. Say in the memo what you are optimising for.</p>`;
   document.querySelectorAll("#presets button[data-p]").forEach(b => b.addEventListener("click", () => {
     preset = b.dataset.p; weights = {...META.presets[preset].weights}; sliders(); paintPresets(); schedule();
   }));
@@ -263,7 +273,9 @@ if (P.get("bmax")) $("#bmax").value = P.get("bmax");
 if (P.get("stage")) $("#stage").value = P.get("stage");
 if (P.get("expo")) $("#expo").value = P.get("expo");
 fetch("/api/decide/meta").then(r => r.json()).then(m => {
-  META = m; weights = {...m.presets[preset].weights};
+  META = m;
+  if (m.presets[P.get("preset")]) preset = P.get("preset");   // a shared link opens on its objective
+  weights = {...m.presets[preset].weights};
   const w = [...P.keys()].filter(k => k.startsWith("w_"));
   if (w.length) { weights = {}; w.forEach(k => weights[k.slice(2)] = parseFloat(P.get(k))); preset = "custom"; }
   paintPresets(); sliders(); load();

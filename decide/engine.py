@@ -28,13 +28,37 @@ CRITERIA = {
     "resale": "Resale evidence: share of in-budget sales that are resales or sales of ready units (some ready sales may be developer stock; measurable only where they exist)",
 }
 
+# Investor objectives. One definition, used by the evidence view's buttons and by the conversation
+# layer ("I need to sell in 3 years" → exit). Every preset carries resale evidence: where resales or
+# ready-unit sales exist in the budget they are the only direct sign that units change hands.
+# Resales are 0.7% of 2026 Dubai South sales, so most projects tie on it and it separates projects
+# only where evidence exists. Weights are judgment calls, written down so they can be argued with.
 PRESETS = {
-    "demand_first": {"label": "Demand first (proxy for liquidity)",
-                     "weights": {"demand": .35, "persistence": .30, "depth": .20, "stability": .15}},
-    "growth": {"label": "Capital growth",
-               "weights": {"momentum": .50, "demand": .20, "persistence": .15, "stability": .15}},
-    "value": {"label": "Entry value",
-              "weights": {"value": .45, "stability": .20, "demand": .20, "persistence": .15}},
+    "demand_first": {
+        "label": "Steady demand (default)",
+        "objective": "Buy where buyers are active in your budget now and have been all year: the best available sign you could sell later.",
+        "watch": "Demand today is not a resale market; most sales are first sales from developers.",
+        "weights": {"demand": .30, "persistence": .25, "depth": .15, "resale": .15, "stability": .15}},
+    "exit": {
+        "label": "Sell within a few years",
+        "objective": "You expect to sell before or soon after handover. Favour proven resale or ready-unit sales in your budget, then steady demand.",
+        "watch": "Few projects have any resale evidence yet; check each handover date against your timeline.",
+        "weights": {"resale": .30, "demand": .25, "persistence": .15, "depth": .15, "stability": .15}},
+    "growth": {
+        "label": "Capital growth",
+        "objective": "You want the price to rise. Favour price momentum you can rely on (the cautious end of its range), backed by demand.",
+        "watch": "Nine months of prices barely support a growth view; momentum is scored on its lower bound.",
+        "weights": {"momentum": .45, "demand": .20, "persistence": .15, "stability": .10, "resale": .10}},
+    "value": {
+        "label": "Entry value",
+        "objective": "You want to pay less per sqft than the area, without buying into a project nobody wants.",
+        "watch": "Cheap can mean a worse location or spec; price per sqft says nothing about either.",
+        "weights": {"value": .40, "stability": .20, "demand": .15, "persistence": .15, "resale": .10}},
+    "safety": {
+        "label": "Lower risk",
+        "objective": "You care most about avoiding surprises: consistent prices, steady demand all year, a deep market.",
+        "watch": "Sales data cannot show delivery risk; check the developer's record and the payment plan.",
+        "weights": {"persistence": .30, "stability": .30, "depth": .20, "resale": .20}},
 }
 
 GAPS = [

@@ -6,6 +6,8 @@ Ask Dubai property-sales data a question in plain English. The answer comes back
 
 **▶ Decide:** [the Dubai South decision workbench](https://dubai-re-intelligence-seven.vercel.app/decide): say what you're deciding in your own words ("I have 4–5M, I need to sell in 3 years, leave Expo out"). It frames the decision, ranks projects on 13,240 real sales, says how settled the answer is, and lists what to verify. It never picks. The full table and sliders are one click away in the [evidence view](https://dubai-re-intelligence-seven.vercel.app/decide/evidence).
 
+**How it works, end to end:** **[docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md)** is the one page to read first. It covers the five investor objectives, what each interface does and why, how the agents interact, the skills, the data, quality, what went wrong, and an FAQ.
+
 **Product thinking:** [PRODUCT.md](PRODUCT.md) covers the decision it serves, requirements, the evidence contract, what was cut, how it is measured, the decision log and what's next.
 
 Built by Pavan Raheja around the allocation question he worked on at Dash Capital (Dubai) — **[see my work & get in touch → pavan.blog/work](https://www.pavan.blog/work?utm_source=github&utm_medium=readme&utm_campaign=dubai-re-intelligence)**.
@@ -18,7 +20,7 @@ Built by Pavan Raheja around the allocation question he worked on at Dash Capita
 | **Answers** | Seven pandas tools: one-community snapshot, compare communities, monthly price and volume trend (one community, or both side by side, never pooled), breakdown (bedrooms, property type, off-plan vs ready, project), notable deals (latest or largest), data coverage |
 | **Refuses** | Forward-looking, causal, advice, out-of-scope, supply/absorption, and areas outside the extract |
 | **Measured** | 138 labelled questions in five sets, 12 of them typed on the live site. **First contact on 40 independently written questions: 34/40 (85%). On 30 everyday questions: 18/30 (60%)**, with no wrong refusals but 12 wrong views. After fixes all sets pass (tuned) · 0 missed refusals |
-| **Tests** | 16 unit tests on refusal and evidence behaviour · 14 on the decision engine · 25 on the conversation layer |
+| **Tests** | 16 unit tests on refusal and evidence behaviour · 15 on the decision engine · 26 on the conversation layer |
 
 ## Architecture
 
@@ -39,10 +41,11 @@ Solid = built, dashed = roadmap. Numbers only come from pandas. Two gates: the *
 
 | I want to see… | Open |
 |---|---|
+| **How it all fits: interfaces, agents, skills, FAQ** | [`docs/HOW_IT_WORKS.md`](docs/HOW_IT_WORKS.md), with the [system map](docs/system_map.svg) |
 | The product thinking | [`PRODUCT.md`](PRODUCT.md): the decision it serves, requirements, decision log |
 | How it's tested as a replay loop (the sandbox) | [`docs/REPLAY_SANDBOX.md`](docs/REPLAY_SANDBOX.md): three commands to try it |
 | How the workbench scores projects, with a worked example | [`docs/SCORING.md`](docs/SCORING.md) |
-| Every incident, its fix and the guard it left | [`docs/INCIDENTS.md`](docs/INCIDENTS.md): 14 so far, with severity and how each was found |
+| Every incident, its fix and the guard it left | [`docs/INCIDENTS.md`](docs/INCIDENTS.md): 15 so far, with severity and how each was found |
 | Deploy, roll back, logs, what to do when an answer looks wrong | [`docs/RUNBOOK.md`](docs/RUNBOOK.md) |
 | **Question agent** (picks 1 of 7 tools) | [`ask/agent.py`](ask/agent.py), entry point [`ask.py`](ask.py) |
 | The tools that compute every number | [`ask/tools.py`](ask/tools.py) |
@@ -66,8 +69,8 @@ python evals/run_eval.py            # score every labelled question
 python ask/test_ask.py              # 16 unit tests
 python pipeline/fetch_dld.py        # re-pull the real data (1 Jan this year → today)
 python pipeline/fetch_dubai_south.py  # project-level Dubai South extract for the workbench
-python decide/test_decide.py        # 14 tests: thin projects never ranked, liquidity counted inside the budget, price range shown, stress, gaps
-python decide/test_converse.py      # 25 tests: understands budgets (ranges and single amounts) and priorities, says when it cannot read one; never writes a number the engine didn't produce
+python decide/test_decide.py        # 15 tests: every objective uses resale evidence, thin projects never ranked, liquidity counted inside the budget, price range shown, stress, gaps
+python decide/test_converse.py      # 26 tests: same objectives as the evidence view, understands budgets (ranges and single amounts) and priorities, says when it cannot read one; never writes a number the engine didn't produce
 python insights/review.py           # read live logs → rephrase chains, refusal demand, eval candidates
 ```
 
@@ -139,7 +142,7 @@ Every threshold is a named constant in `ask/evidence.py`, so the rules are argua
 
 ## `decide/` — the decision workbench
 
-`/decide` frames an allocation decision in Dubai South (budget, stage, whether Expo City is in the mandate), lets the decision-maker set criteria weights, and returns a ranking with, for every project, its evidence, confidence, how often it comes first across 2,000 resampled weightings, and the gaps the sales data cannot fill. The person picks and writes a memo with reversal criteria.
+`/decide` frames an allocation decision in Dubai South (budget, stage, whether Expo City is in the mandate), lets the decision-maker pick an investor objective (steady demand, sell within a few years, capital growth, entry value, lower risk; each uses resale evidence) or set their own weights, and returns a ranking with, for every project, its evidence, confidence, how often it comes first across 2,000 resampled weightings, and the gaps the sales data cannot fill. The person picks and writes a memo with reversal criteria.
 
 **The conversation layer** (`decide/converse.py`) turns plain language into a frame and priorities, handles what-ifs ("what if growth matters more?" reports what changed), comparisons, and "why X". **Words can be generated; numbers cannot:** every number in a reply must appear in the engine's output, a test enforces it, and the optional Claude writer (set `ANTHROPIC_API_KEY`) is held to the same check, falling back to a template if it writes a number the engine didn't produce.
 

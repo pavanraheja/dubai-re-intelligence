@@ -31,6 +31,7 @@ Diagram if asked how: [`architecture.svg`](architecture.svg) (README).
 | Click **4–5M, I need to be able to sell in 3 years, leave Expo out** | The first line repeats the frame back: budget, stage, Expo out, priority. It then answers **selling later first**: which projects have resale or ready-unit sales in your budget. After that comes the demand ranking, labelled as a proxy |
 | Type **hayat and expo** | It answers both names: Hayat's rank, and why Expo City isn't in the frame (only a handful of its sales fall in this budget) |
 | Type **2 mil** | The budget changes and the reply says how it read it ("up to AED 2M, from AED 1.5M"). This bug was caught live; see beat 4 |
+| Point at the line under the frame tags | The **objective** in plain words and what to **watch**. "Sell in 3 years" maps to the *Sell within a few years* objective, which weights resale evidence most. The evidence view's buttons use the same five objectives |
 | Click **What if growth matters more?** | It says whether the leader changed and how settled the answer is (share of 2,000 weightings) |
 | Click **Write the memo**, pick a choice, tick a verify box | The memo is the person's decision: choice, why, and what would change their mind. The tool never picks |
 
@@ -66,8 +67,10 @@ Say: *"Unit tests only cover what I thought of. The loop replays what people act
 
 | Question | Open |
 |---|---|
+| "How does it all fit together? Which parts are AI?" | [`HOW_IT_WORKS.md`](HOW_IT_WORKS.md): the system map, the agents table (what is a model, what is code) and the FAQ |
+| "Why these weights?" | [`SCORING.md`](SCORING.md#the-five-investor-objectives-presets): five investor objectives, each written down so it can be argued with |
 | "Can I try to break it?" | [`REPLAY_SANDBOX.md`](REPLAY_SANDBOX.md#try-it-three-commands-no-key-about-a-minute): three commands, and how to break it on purpose |
-| "What has gone wrong so far?" | [`INCIDENTS.md`](INCIDENTS.md): 14 incidents, 6 of them S1, each with its fix and the guard it left |
+| "What has gone wrong so far?" | [`INCIDENTS.md`](INCIDENTS.md): 15 incidents, 6 of them S1, each with its fix and the guard it left |
 | "How would you run this in production?" | [`RUNBOOK.md`](RUNBOOK.md): deploy, rollback, logs, and the steps when a live answer looks wrong |
 
 ## If something goes wrong live

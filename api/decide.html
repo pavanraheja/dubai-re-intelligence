@@ -40,6 +40,7 @@ button.send{font:inherit;font-weight:600;padding:0 16px;border:0;border-radius:1
 /* brief */
 .brief{position:sticky;top:12px}
 .frame{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.objective{border-left:3px solid var(--accent);padding:2px 0 2px 10px;margin:0 0 12px;font-size:13px}
 .tag{font-size:12px;padding:3px 9px;border-radius:999px;background:var(--soft);color:var(--ink)}
 .tag.assumed{border:1px dashed var(--muted)}
 .status{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
@@ -99,7 +100,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let state = {}, previous = null, last = null, busy = false;
 const STARTERS = ["I have 1–2M, which projects?", "4–5M, I need to be able to sell in 3 years, leave Expo out",
-                  "Under 2M, best entry value", "What can't this data tell me?"];
+                  "Under 2M, best entry value", "2–3M, I want lower risk", "What can't this data tell me?"];
 
 fetch("/api/decide").then(r => r.json()).then(r => {
   const b = r.basis;
@@ -157,7 +158,8 @@ function render(b) {
     <div class="frame"><span class="tag">${f.budget[0] === "0M" ? "up to AED " + esc(f.budget[1]) : "AED " + esc(f.budget[0]) + "–" + esc(f.budget[1])}</span>
       <span class="tag">${f.stage === "offplan" ? "Off-plan only" : f.stage === "ready" ? "Ready only" : "Any stage"}</span>
       <span class="tag">Expo City ${f.include_expo ? "in" : "out"}</span>
-      ${f.priorities.map(p => `<span class="tag ${f.assumed_priority ? "assumed" : ""}" title="${f.assumed_priority ? "Assumed; tell me what matters" : ""}">${esc(p)}</span>`).join("")}</div>`;
+      ${f.priorities.map(p => `<span class="tag ${f.assumed_priority ? "assumed" : ""}" title="${f.assumed_priority ? "Assumed; tell me what matters" : ""}">${esc(p)}</span>`).join("")}</div>` +
+    (b.objectives || []).map(o => `<p class="objective"><b>${esc(o.label)}:</b> ${esc(o.objective)} <span class="muted">Watch: ${esc(o.watch)}</span></p>`).join("");
   for (const n of b.notes || []) h += `<div class="refuse">${esc(n)}</div>`;
   for (const n of b.named || []) h += `<div class="note">${esc(n)}</div>`;
   if (b.status === "none") {

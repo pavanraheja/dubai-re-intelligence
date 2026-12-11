@@ -113,6 +113,16 @@ def test_the_exit_paragraph_is_not_repeated_on_a_follow_up():
     assert b2["exit"]["evidence"]          # still in the brief panel
 
 
+def test_the_conversation_uses_the_same_objectives_as_the_evidence_view():
+    from decide.converse import PRIORITY_WEIGHTS, PRESET_FOR
+    from decide.engine import PRESETS
+    for p, k in PRESET_FOR.items():
+        assert PRIORITY_WEIGHTS[p] == PRESETS[k]["weights"], p
+    _, b = converse("I have 1-2m, I need to be able to sell in 3 years")
+    assert b["objectives"][0]["label"] == PRESETS["exit"]["label"]
+    assert b["objectives"][0]["objective"] == PRESETS["exit"]["objective"]
+
+
 def test_a_named_project_outside_the_frame_says_why():
     _, b = converse("I have 4-5 mil, what about expo valley views")
     assert "Expo Valley Views is not in this frame" in b["reply"]

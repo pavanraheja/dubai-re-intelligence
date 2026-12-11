@@ -205,8 +205,85 @@ def loop_caught_it():
                     "The person never knows the answer is for a different question.", 12, MUTED, italic=True)
     s.save("loop_caught_it.svg")
 
+# ---------------------------------------------------------------- 4. system map
+def system_map():
+    """Interfaces → agents → code that computes → data, with the loop and its human gate."""
+    s = Svg(1100, 600, "System map. Three interfaces: Ask, Decision workbench, Evidence view. Behind Ask: "
+                       "refusal gate, then planner, then tools. Behind the workbench: conversation layer, "
+                       "engine, writer. Tools and engine read the versioned registry extract. Logs feed the "
+                       "learning loop, which proposes eval cases that a person approves before the grader "
+                       "and tests gate the next deploy. Models may only choose a tool or phrase a reply.")
+    s.text(30, 34, "How it fits together", 18, weight=700)
+    s.text(30, 56, "Blue = may use a model (off on the live site). Black = plain code. "
+                   "Every number comes from the green boxes.", 13, MUTED)
+    cols = [(30, "INTERFACES"), (270, "AGENTS: CHOOSE, READ, PHRASE"), (560, "CODE THAT COMPUTES"),
+            (830, "DATA")]
+    for x, t in cols:
+        s.text(x, 86, t, 11, MUTED, 700)
+
+    def node(x, y, w, h, title, sub, col=INK, width=1.2):
+        s.box(x, y, w, h, stroke=col, width=width)
+        s.text(x + 12, y + 22, title, 13, col, 700)
+        s.lines(x + 12, y + 40, sub, 11, MUTED, 15)
+
+    # interfaces
+    node(30, 100, 200, 70, "Ask  /", ["a question about Emaar South", "or Dubai Creek Harbour"])
+    node(30, 200, 200, 70, "Decision workbench  /decide", ["budget + objective in words", "\u2192 brief + memo"])
+    node(30, 300, 200, 70, "Evidence view", ["objectives, sliders, full table,", "stress test, memo"])
+    # agents
+    node(270, 100, 120, 70, "Refusal gate", ["rules only,", "runs first"], INK, 2)
+    node(410, 100, 120, 70, "Planner", ["names 1 of 7", "tools"], GATE)
+    node(270, 200, 150, 70, "Conversation layer", ["reads budget, objective,", "names; says how"])
+    node(400, 285, 115, 60, "Writer", ["template; numbers", "checked vs brief"], GATE)
+    # compute
+    node(560, 100, 230, 70, "Tools (pandas)", ["7 tools; every number", "with basis + confidence"], OK, 2)
+    node(560, 200, 230, 170, "Decision engine", ["eligibility (30+ sales, 25% in budget)",
+                                                  "7 factors \u2192 percentiles", "\u00d7 objective weights (5 presets)",
+                                                  "stress test: 2,000 weightings", "verify list: what data can't say"],
+         OK, 2)
+    # data
+    node(830, 100, 240, 70, "Two-community extract", ["3,974 DLD sales, Jan\u2013Sep 2026", "versioned CSV"])
+    node(830, 200, 240, 70, "Dubai South extract", ["13,240 sales, 93 project groups", "versioned CSV"])
+    node(830, 300, 240, 70, "Data pipeline", ["pipeline/: pulls DLD open data,", "lists every dropped row"])
+    # arrows (left to right)
+    for y in (135,):
+        s.arrow(232, y, 268, y); s.arrow(392, y, 408, y); s.arrow(532, y, 558, y); s.arrow(792, y, 828, y)
+    s.arrow(232, 235, 268, 235); s.arrow(422, 235, 558, 235); s.arrow(792, 235, 828, 235)
+    # engine → brief → writer → reply back to the workbench
+    s.arrow(558, 315, 517, 315, GATE)
+    s.text(537, 308, "brief", 10, GATE, anchor="middle")
+    s.add(f'<polyline points="400,315 250,315 250,274" fill="none" stroke="{GATE}" stroke-width="1.5" marker-end="url(#a)"/>')
+    s.text(325, 308, "reply", 10, GATE, anchor="middle")
+    # evidence view reads the engine directly
+    s.add(f'<polyline points="232,358 558,358" fill="none" stroke="{INK}" stroke-width="1.5" marker-end="url(#a)"/>')
+    s.add(f'<line x1="950" y1="298" x2="950" y2="272" stroke="{INK}" stroke-width="1.5" marker-end="url(#a)"/>')
+    s.text(30, 390, "The brief (JSON) is the only source of numbers for the writer; any number it adds \u2192 template.",
+           11, MUTED, italic=True)
+
+    # learning loop band
+    y = 420
+    s.box(30, y, 1040, 150, fill=SOFT, stroke=SOFT)
+    s.text(46, y + 24, "HOW IT IMPROVES: nothing changes itself", 11, MUTED, 700)
+    steps = [("Logs", ["one line per question", "and workbench turn"]),
+             ("Learning loop", ["replays on current code;", "flags misses"]),
+             ("Person approves", ["every new eval label", "(the human gate)"]),
+             ("Evals + tests", ["138 questions, 57 tests;", "missed refusals = 0"]),
+             ("Deploy", ["merged PR, then CLI;", "rollback is one command"])]
+    for i, (t, sub) in enumerate(steps):
+        bx = 46 + i * 204
+        col = WARN if t == "Person approves" else INK
+        s.box(bx, y + 40, 180, 90, stroke=col, width=2 if col == WARN else 1.2)
+        s.text(bx + 12, y + 64, t, 13, col, 700)
+        s.lines(bx + 12, y + 84, sub, 11, MUTED, 15)
+        if i < len(steps) - 1:
+            s.arrow(bx + 182, y + 85, bx + 202, y + 85)
+    s.text(30, 592, "Skills (AGENTS.md \u2192 skills/) are the written procedures any AI coding agent follows: "
+                    "answer via code, evals first, refresh data, review the loop.", 11, MUTED, italic=True)
+    s.save("system_map.svg")
+
 
 if __name__ == "__main__":
     workbench_turn()
     sell_later()
     loop_caught_it()
+    system_map()

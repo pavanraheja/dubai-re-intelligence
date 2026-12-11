@@ -44,6 +44,14 @@ def test_every_option_shows_its_price_range_and_in_budget_share():
         assert 0 < o["in_budget_share"] <= 1
 
 
+def test_every_preset_is_an_investor_objective_that_uses_resale_evidence():
+    for k, p in PRESETS.items():
+        assert p["objective"] and p["watch"] and p["label"], k
+        assert p["weights"].get("resale", 0) > 0, k        # the only direct sign units change hands
+        assert abs(sum(p["weights"].values()) - 1) < 1e-9, k
+    assert max(PRESETS, key=lambda k: PRESETS[k]["weights"].get("resale", 0)) == "exit"
+
+
 def test_weights_are_normalised_and_order_is_deterministic():
     a = run(weights={"demand": 2, "persistence": 2})
     b = run(weights={"demand": 1, "persistence": 1})

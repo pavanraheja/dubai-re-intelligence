@@ -34,10 +34,31 @@ named constant at the top of that file.
 **Confidence** is HIGH with 200+ in-budget sales, MEDIUM below that, and LOW if over 60% of a
 project's sales came in one launch month or a criterion is missing.
 
-## Worked example: AED 4–5M, the "Capital growth" weights
+## The five investor objectives (presets)
+
+Defined once in `PRESETS` ([`decide/engine.py`](../decide/engine.py)). The evidence view's buttons and
+the workbench conversation ("I need to sell in 3 years" → *Sell within a few years*) use the same
+weights, objective and "watch" text. Every objective gives some weight to resale evidence. Resales are
+0.7% of sales, so most projects tie on it and get a middling percentile. It separates projects only
+where evidence exists.
+
+| Objective | demand | persistence | depth | resale | consistency | momentum | value |
+|---|---|---|---|---|---|---|---|
+| Steady demand (default) | .30 | .25 | .15 | .15 | .15 | | |
+| Sell within a few years | .25 | .15 | .15 | **.30** | .15 | | |
+| Capital growth | .20 | .15 | | .10 | .10 | **.45** | |
+| Entry value | .15 | .15 | | .10 | .20 | | **.40** |
+| Lower risk | | **.30** | .20 | .20 | **.30** | | |
+
+Full objective and "watch" text: [`HOW_IT_WORKS.md`](HOW_IT_WORKS.md#2-the-investor-problem-and-the-five-objectives).
+The weights are judgment calls, written down so they can be argued with. Any slider move turns the
+objective into "Custom", and the memo should then say what you are optimising for.
+
+## Worked example: AED 4–5M, custom growth-heavy weights
 
 [Open it live](https://dubai-re-intelligence-seven.vercel.app/decide/evidence?bmin=4&bmax=5&stage=all&expo=1&w_momentum=0.5&w_demand=0.2&w_persistence=0.15&w_stability=0.15).
-Weights: momentum 0.50, demand 0.20, persistence 0.15, stability 0.15. Figures as of the
+Weights: momentum 0.50, demand 0.20, persistence 0.15, stability 0.15 (the growth preset before
+11 Dec; kept here as custom weights so the link and figures stay reproducible). Figures as of the
 September 2026 extract.
 
 **Step 1.** 93 project groups; 90 fail the frame. 84 have under 25% of their sales inside 4–5M, 56 have

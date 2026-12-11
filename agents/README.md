@@ -4,6 +4,9 @@ Every agent here is **real code in this repo**. Each section below links to
 the file that runs it. Nothing is hidden: the data is public registry data, and
 visitors' questions stay out of git (`insights/data/` is ignored).
 
+For the whole picture first (interfaces, how the agents interact, skills, FAQ), read
+[`docs/HOW_IT_WORKS.md`](../docs/HOW_IT_WORKS.md).
+
 ## How they're organised
 
 ```
@@ -52,6 +55,7 @@ through a person.
 |---|---|---|
 | Conversation layer | Turns "under 2M, I care about demand" or just "2 mil" into a budget and weights. Says how it read the budget, and says so when it could not read one. Answers every project or developer the person names (where it ranks, or why it is not in the frame). For "I need to sell in 3 years" it answers from resale evidence first, then gives the demand ranking as a proxy. Only writes numbers the engine produced | [`decide/converse.py`](../decide/converse.py) |
 | Engine | Evidence per project, with liquidity (demand, persistence, depth, resale) counted on the units **inside the budget**; confidence grade, fragility test (does the top pick survive changed weights?), and what the data can't tell you | [`decide/engine.py`](../decide/engine.py) |
+| Investor objectives | Five named weightings: steady demand (default), sell within a few years, capital growth, entry value, lower risk. Each states its objective and what to watch, and each gives weight to resale evidence. One definition is used by the conversation ("sell in 3 years" → sell within a few years) and by the evidence view's buttons | `PRESETS` in [`decide/engine.py`](../decide/engine.py) |
 
 ## Support agents
 

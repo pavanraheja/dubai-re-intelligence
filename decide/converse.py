@@ -20,15 +20,11 @@ PRIORITY_WORDS = {
     "safety": ("safe", "stable", "low risk", "lower risk", "defensive", "conservative"),
     "demand": ("demand", "popular", "selling well", "sells"),
 }
-PRIORITY_WEIGHTS = {
-    "exit": {"demand": .30, "persistence": .20, "resale": .30, "stability": .20},
-    "growth": PRESETS["growth"]["weights"],
-    "value": PRESETS["value"]["weights"],
-    "safety": {"persistence": .35, "stability": .35, "depth": .30},
-    "demand": PRESETS["demand_first"]["weights"],
-}
+# one definition of each objective: the engine's presets (the evidence view uses the same ones)
+PRESET_FOR = {"exit": "exit", "growth": "growth", "value": "value", "safety": "safety", "demand": "demand_first"}
+PRIORITY_WEIGHTS = {p: PRESETS[k]["weights"] for p, k in PRESET_FOR.items()}
 PRIORITY_LABEL = {"exit": "being able to sell later", "growth": "capital growth", "value": "entry value",
-                  "safety": "stability", "demand": "buyer demand"}
+                  "safety": "lower risk", "demand": "buyer demand"}
 LABEL = {"demand": "recent demand", "persistence": "steady demand", "depth": "market depth",
          "stability": "consistent prices", "momentum": "reliable price growth", "value": "entry value",
          "resale": "resale evidence"}
@@ -291,7 +287,10 @@ def brief(message, state, previous=None):
                    "priorities": [PRIORITY_LABEL[p] for p in (st["priorities"] or ["demand"])],
                    "assumed_priority": not st["priorities"]},
          "count": len(opts), "notes": notes, "warnings": r["warnings"], "intent": intent,
-         "basis": r["basis"], "weights": r["frame"]["weights"], "budget_read": st.get("budget_read")}
+         "basis": r["basis"], "weights": r["frame"]["weights"], "budget_read": st.get("budget_read"),
+         # what each stated objective means and what to watch: the same text as the evidence view's presets
+         "objectives": [{k: PRESETS[PRESET_FOR[p]][k] for k in ("label", "objective", "watch")}
+                        for p in (st["priorities"] or ["demand"])]}
     if previous and previous.get("frame"):
         pf, nf = previous["frame"], b["frame"]
         diff = []
@@ -403,7 +402,7 @@ def template_reply(b):
                      else "Same frame as before.")
     else:
       lines.append(f"Frame: {frame}. Priority: {pri}" +
-                   (" (my default; tell me if growth, value or being able to sell later matters more)." if f["assumed_priority"] else "."))
+                   (" (my default; tell me if selling within a few years, capital growth, entry value or lower risk matters more)." if f["assumed_priority"] else "."))
     if b.get("budget_read") == "single":
         lines.append(f"I read your amount as a budget up to AED {f['budget'][1]}, from AED {f['budget'][0]}; give a range to change that.")
     elif b.get("budget_read") == "around":

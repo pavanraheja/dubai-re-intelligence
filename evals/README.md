@@ -114,7 +114,7 @@ The full list, with timestamps and notes, is in [`questions_everyday_v1.jsonl`](
 |---|---|
 | **Presentation**: the right tool, shown so it is easy to misread (u09, u12) | The learning loop flags a rephrase that got the same answer; [`ask/test_ask.py`](../ask/test_ask.py) checks volume-first answers |
 | **Whether a number is right** (a median, a percentage) | Every number comes from a pandas tool, never a model. Independent reconciliation is a **Now** item in [`PRODUCT.md`](../PRODUCT.md) |
-| **The decision workbench**: conversations, not single questions | [`decide/test_converse.py`](../decide/test_converse.py) (25 multi-turn tests) and [`decide/test_decide.py`](../decide/test_decide.py) (13); the loop replays live workbench turns |
+| **The decision workbench**: conversations, not single questions | [`decide/test_converse.py`](../decide/test_converse.py) (25 multi-turn tests) and [`decide/test_decide.py`](../decide/test_decide.py) (14); the loop replays live workbench turns |
 | **Some single patterns.** Checked 10 Dec: removing the word boundary on "rent" still passes all 138 | The unit test `test_rent_inside_current_is_not_out_of_scope` |
 
 Every miss, from any layer, is in [`docs/INCIDENTS.md`](../docs/INCIDENTS.md) with the guard it left.

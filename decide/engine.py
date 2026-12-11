@@ -102,6 +102,8 @@ def metrics(d, budget=(1_000_000, 2_500_000), stage="all", include_expo=True, se
             "value": round(g["ppsf"].median() / area_median, 2),
             "median_ppsf": round(g["ppsf"].median(), 0),
             "median_price": int(g["price_aed"].median()),
+            # middle 80% of the project's sales: a median alone hides how far a project spans the budget
+            "price_p10": int(g["price_aed"].quantile(.1)), "price_p90": int(g["price_aed"].quantile(.9)),
             "offplan_share": round(offplan, 2), "resale_share": round((g["procedure"] == "Delayed Sell").mean(), 3),
             # ready resales are "Sale" on a Ready unit; off-plan resales are "Delayed Sell"
             "resale": round(((gb["procedure"] == "Delayed Sell") |

@@ -37,6 +37,13 @@ def test_liquidity_is_counted_on_the_units_inside_the_budget():
         assert o["sales"] == len(g)            # the project total stays visible as context
 
 
+def test_every_option_shows_its_price_range_and_in_budget_share():
+    # A median alone hid that Hayat's sales run 4.1M-6.35M (middle 80%) and only 45% sit in a 4-5M budget
+    for o in run(budget=(4_000_000, 5_000_000))["options"]:
+        assert o["price_p10"] <= o["median_price"] <= o["price_p90"], o["project"]
+        assert 0 < o["in_budget_share"] <= 1
+
+
 def test_weights_are_normalised_and_order_is_deterministic():
     a = run(weights={"demand": 2, "persistence": 2})
     b = run(weights={"demand": 1, "persistence": 1})

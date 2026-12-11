@@ -92,10 +92,10 @@ details summary{cursor:pointer;color:var(--muted)}
   <div class="card">
     <h2>3 · Ranking under your criteria</h2>
     <div class="scroll"><table>
-      <thead><tr><th>#</th><th>Project</th><th>Score</th><th>Conf.</th><th>1st in</th><th>Top 3 in</th><th>Sales/mo in budget (Jul–Sep)</th><th>Median price</th><th>AED/sqft</th><th>Momentum Q1→Q3</th><th>Off-plan</th></tr></thead>
+      <thead><tr><th>#</th><th>Project</th><th>Score</th><th>Conf.</th><th>1st in</th><th>Top 3 in</th><th>Sales/mo in budget (Jul–Sep)</th><th>Price: middle 80% (median)</th><th>Sales in your budget</th><th>AED/sqft</th><th>Momentum Q1→Q3</th><th>Off-plan</th></tr></thead>
       <tbody id="rank"></tbody>
     </table></div>
-    <p class="muted" style="font-size:13px;margin:8px 0 0">"1st in" = share of 2,000 plausible weightings, resampled around yours, in which the project comes first. Momentum shows the point estimate and the 90% interval; it is scored on the lower end. Click a row for its evidence and gaps.</p>
+    <p class="muted" style="font-size:13px;margin:8px 0 0">"1st in" = share of 2,000 plausible weightings, resampled around yours, in which the project comes first. Momentum shows the point estimate and the 90% interval; it is scored on the lower end. Price shows the middle 80% of the project's sales, with the median. Click a row for its evidence and gaps. <a href="https://github.com/pavanraheja/dubai-re-intelligence/blob/main/docs/SCORING.md">How the score is computed</a>.</p>
   </div>
 
   <div class="hold">
@@ -130,11 +130,12 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const n = v => v == null ? "—" : Number(v).toLocaleString("en-US", {maximumFractionDigits: 1});
 const pc = v => v == null ? "—" : Math.round(v * 100) + "%";
+const m = v => v == null ? "—" : (v / 1e6).toFixed(2).replace(/\.?0+$/, "") + "M";   // AED millions
 // shares from the stress test keep one decimal, so the page and the engine's warnings agree (48.5%, not 48 vs 49)
 const pc1 = v => v == null ? "—" : +(v * 100).toFixed(1) + "%";
 const title = s => esc(String(s).toLowerCase().replace(/\b\w/g, c => c.toUpperCase()));
 const LABEL = {demand: "Recent demand", persistence: "Demand persistence", depth: "Market depth",
-               stability: "Price consistency", momentum: "Momentum (reliable)", value: "Entry value"};
+               stability: "Price consistency", momentum: "Momentum (reliable)", value: "Entry value", resale: "Resale evidence"};
 let META, weights = {}, preset = "demand_first", last = null, selected = null, seq = 0;
 
 function sliders() {
@@ -165,7 +166,7 @@ async function load() {
   if (preset === "custom") Object.entries(weights).forEach(([c, v]) => v > 0 && q.set("w_" + c, v));
   else q.set("preset", preset);
   const mine = ++seq;
-  $("#rank").innerHTML = `<tr><td colspan="11" class="muted" style="text-align:left">Ranking…</td></tr>`;
+  $("#rank").innerHTML = `<tr><td colspan="12" class="muted" style="text-align:left">Ranking…</td></tr>`;
   const r = await (await fetch("/api/decide?" + q)).json();
   if (mine !== seq) return;
   last = r; render(r);
@@ -182,10 +183,10 @@ function render(r) {
     <td><span class="bar" style="width:${Math.max(4, o.score / top * 60)}px"></span>${o.score.toFixed(2)}</td>
     <td><span class="badge ${o.confidence}">${o.confidence}</span></td>
     <td>${pc1(o.p_first)}</td><td>${pc1(o.p_top3)}</td>
-    <td>${n(o.demand)}</td><td>${n(o.median_price)}</td><td>${n(o.median_ppsf)}</td>
+    <td>${n(o.demand)}</td><td>${m(o.price_p10)}–${m(o.price_p90)} <span class="muted">(${m(o.median_price)})</span></td><td>${pc(o.in_budget_share)}</td><td>${n(o.median_ppsf)}</td>
     <td>${o.momentum_point == null ? '<span class="muted">not enough sales</span>' : `${o.momentum_point > 0 ? "+" : ""}${o.momentum_point}% <span class="muted">(${o.momentum_ci[0]} to ${o.momentum_ci[1]})</span>`}</td>
     <td>${pc(o.offplan_share)}</td></tr>`).join("") ||
-    `<tr><td colspan="11" class="muted" style="text-align:left">No project passes the frame. Widen the budget or the stage.</td></tr>`;
+    `<tr><td colspan="12" class="muted" style="text-align:left">No project passes the frame. Widen the budget or the stage.</td></tr>`;
   document.querySelectorAll("#rank tr[data-i]").forEach(tr => tr.addEventListener("click", () => {
     selected = r.options[tr.dataset.i].project; detail(r.options[tr.dataset.i]); render(r);
   }));

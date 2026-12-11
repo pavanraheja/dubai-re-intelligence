@@ -18,7 +18,7 @@ Built by Pavan Raheja around the allocation question he worked on at Dash Capita
 | **Answers** | Seven pandas tools: one-community snapshot, compare communities, monthly price and volume trend (one community, or both side by side, never pooled), breakdown (bedrooms, property type, off-plan vs ready, project), notable deals (latest or largest), data coverage |
 | **Refuses** | Forward-looking, causal, advice, out-of-scope, supply/absorption, and areas outside the extract |
 | **Measured** | 138 labelled questions in five sets, 12 of them typed on the live site. **First contact on 40 independently written questions: 34/40 (85%). On 30 everyday questions: 18/30 (60%)**, with no wrong refusals but 12 wrong views. After fixes all sets pass (tuned) · 0 missed refusals |
-| **Tests** | 16 unit tests on refusal and evidence behaviour · 13 on the decision engine · 25 on the conversation layer |
+| **Tests** | 16 unit tests on refusal and evidence behaviour · 14 on the decision engine · 25 on the conversation layer |
 
 ## Architecture
 
@@ -41,7 +41,8 @@ Solid = built, dashed = roadmap. Numbers only come from pandas. Two gates: the *
 |---|---|
 | The product thinking | [`PRODUCT.md`](PRODUCT.md): the decision it serves, requirements, decision log |
 | How it's tested as a replay loop (the sandbox) | [`docs/REPLAY_SANDBOX.md`](docs/REPLAY_SANDBOX.md): three commands to try it |
-| Every incident, its fix and the guard it left | [`docs/INCIDENTS.md`](docs/INCIDENTS.md): 13 so far, with severity and how each was found |
+| How the workbench scores projects, with a worked example | [`docs/SCORING.md`](docs/SCORING.md) |
+| Every incident, its fix and the guard it left | [`docs/INCIDENTS.md`](docs/INCIDENTS.md): 14 so far, with severity and how each was found |
 | Deploy, roll back, logs, what to do when an answer looks wrong | [`docs/RUNBOOK.md`](docs/RUNBOOK.md) |
 | **Question agent** (picks 1 of 7 tools) | [`ask/agent.py`](ask/agent.py), entry point [`ask.py`](ask.py) |
 | The tools that compute every number | [`ask/tools.py`](ask/tools.py) |
@@ -65,7 +66,7 @@ python evals/run_eval.py            # score every labelled question
 python ask/test_ask.py              # 16 unit tests
 python pipeline/fetch_dld.py        # re-pull the real data (1 Jan this year → today)
 python pipeline/fetch_dubai_south.py  # project-level Dubai South extract for the workbench
-python decide/test_decide.py        # 13 tests: thin projects never ranked, liquidity counted inside the budget, stress, gaps
+python decide/test_decide.py        # 14 tests: thin projects never ranked, liquidity counted inside the budget, price range shown, stress, gaps
 python decide/test_converse.py      # 25 tests: understands budgets (ranges and single amounts) and priorities, says when it cannot read one; never writes a number the engine didn't produce
 python insights/review.py           # read live logs → rephrase chains, refusal demand, eval candidates
 ```

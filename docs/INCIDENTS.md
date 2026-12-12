@@ -38,7 +38,7 @@ Severity follows the cost to someone acting on the answer, the same ranking the 
 
 ## What the log says
 
-- **15 incidents, 6 of them S1.** All were caught in self-review, by the first eval run, or in the builder's own live sessions. This is a demo, not a tool in use for real decisions, which is exactly why the S1s had to be found before it could be one.
+- **15 incidents, 6 of them S1.** All were caught in self-review, by the first eval run, or in the builder's own live sessions. Investors use the tool, though most logged sessions are still from the builder's own testing.
 - **Real use finds what tests miss.** Nine of the 15 were found by someone using it (#5–9, #11–14). That is why the learning loop exists and why it now replays workbench conversations as well as questions.
 - **Every incident except #1 left an automated guard.** The open gap is the legacy dashboard, which has no tests.
 - **The silent failure is the worst kind.** #9 did not look broken; it answered confidently, for a different question. Since 10 Dec, a number the workbench cannot read is reported, never dropped.

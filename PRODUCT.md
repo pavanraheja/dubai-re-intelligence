@@ -60,7 +60,7 @@ Answering questions is not the job; making a decision is. The workbench at [/dec
 - **Secondary metric: over-refusals / wrong tool.** Annoying, not dangerous.
 - Three labelled question sets (`evals/`): **dev** (33, tuned on), **holdout** (23, written at the same time, never tuned on), and **independent** (40, written by a separate model that saw only the tool's description, never the code, committed before it was first run).
 - **The baseline was poor, and that is recorded:** before this round, the tool scored 58% on dev and 52% on holdout, with 21 questions answered that should have been refused.
-- **First real user session (27 Sep):** the only question typed by hand, "what is going on with Dubai creek harbor", got a generic two-community table, and the five refused-on-purpose examples read as failures. Lesson: **a wrong view feels like a refusal**, so over-routing is measured too. A 30-question everyday set scored 18/30 before fixes and 30/30 after (tuned). Every refusal now offers one-tap questions the data can answer.
+- **First live session (27 Sep, the owner's own testing):** the only question typed by hand, "what is going on with Dubai creek harbor", got a generic two-community table, and the five refused-on-purpose examples read as failures. Lesson: **a wrong view feels like a refusal**, so over-routing is measured too. A 30-question everyday set scored 18/30 before fixes and 30/30 after (tuned). Every refusal now offers one-tap questions the data can answer.
 - **The independent set's first-contact score was 34/40 (85%).** It found a real bug: `rent` matched inside "cu*rrent*". It now scores 40/40, but that is a tuned number. The next clean number needs a new independent set.
 
 ## The learning loop (how the product gets better from use)
@@ -134,7 +134,7 @@ Five rules decide the order, and they matter more than the scores:
 | Rents and yields | 2 | 0 | 3 | 3 | second source, own contract | **Later** |
 | Forecasts, buy advice, causes | — | asked for | — | — | — | **Never** (rule 5) |
 
-Demand scores are small today because nearly all logged sessions are the owner's. The learning loop fills that column as real use arrives, and the ranking is re-run from its report.
+Investors use it, though most logged sessions are still from the owner's own testing, so demand scores are small today. The learning loop fills that column as real use arrives, and the ranking is re-run from its report.
 
 ### Trade-offs between aspects
 | Aspect | Optimises | Measure | Trade-off rule |

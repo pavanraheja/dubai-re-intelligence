@@ -98,14 +98,15 @@ def api_decide_meta():
 @app.post("/api/converse")
 def api_converse():
     from decide.converse import converse
-    body = request.get_json(silent=True) or {}
+    body = request.get_json(silent=True)
+    body = body if isinstance(body, dict) else {}
     msg = str(body.get("message", ""))[:500]
     if not msg.strip():
         return jsonify({"error": "empty message"}), 400
     # same logging rule as /api/ask: the words and what each step did, nothing identifying
     with trace("converse", request.headers.get("X-Session-Id")) as t:
         t["q"] = msg
-        state, brief = converse(msg, body.get("state") or {}, body.get("previous"))
+        state, brief = converse(msg, body.get("state"), body.get("previous"))
         t.update(frame=state.get("frame"), priorities=state.get("priorities"), status=brief.get("status"),
                  leader=(brief.get("leader") or {}).get("project"), writer=brief.get("writer"))
     return Response(json.dumps(_clean({"state": state, "brief": brief, "trace": t["trace"]})), mimetype="application/json")

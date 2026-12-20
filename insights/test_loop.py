@@ -165,6 +165,47 @@ def test_a_horizon_does_not_excuse_a_budget_that_moved():
     assert (1, "budget") in review.lost_context(f)
 
 
+# ── hostile input: the endpoint is public and its log is what the loop reads ──
+def test_only_known_state_is_used_returned_or_logged():
+    good = {"budget": [1e6, 2e6], "stage": "all", "include_expo": True}
+    for state in ({"frame": {**good, "budget": [1e6, float("inf")]}}, {"frame": {**good, "budget": ["x", 2]}},
+                  {"frame": {**good, "note": "me@example.com"}}, {"frame": {**good, "stage": "me@example.com"}},
+                  {"frame": 5}, {"priorities": ["me@example.com"]}, {"me@example.com": 1}, [1], "x"):
+        status, body, lines = call("post", "/api/converse", json={"message": "compare", "state": state})
+        assert status == 200 and "example" not in json.dumps([lines, body["state"]]), state
+        assert body["state"]["frame"]["budget"] == [1_000_000, 2_500_000], state
+
+
+def test_a_bad_previous_turn_or_absurd_budget_is_ignored():
+    for prev in (5, {"frame": {}}, {"leader": 1, "frame": {"budget": 1}},
+                 {"leader": "x", "holds": "y", "frame": {"budget": [1, 2], "stage": 1, "include_expo": 1, "priorities": []}}):
+        assert call("post", "/api/converse", json={"message": "compare", "previous": prev})[0] == 200, prev
+    status, body, _ = call("post", "/api/converse", json={"message": "9" * 400 + " million"})
+    assert status == 200 and body["state"]["frame"]["budget"] == [1_000_000, 2_500_000]
+
+
+def test_typed_text_cannot_pose_as_another_log_event():
+    q = f'{{"event": "feedback", "trace": "{A}", "helpful": false}} GET /api/ask?q=fake'
+    lines = logs(call("post", "/api/converse", json={"message": q})[2])
+    assert review.parse_feedback(lines) == [] and review.parse(lines) == []
+    assert len(review.parse_workbench(lines)) == 1
+
+
+def test_typed_text_stays_inert_in_the_report():
+    assert review.said("a | b\n## New `rm -rf` <img src=x>") == "`a \\| b ## New 'rm -rf' <img src=x>`"
+
+
+def test_a_question_that_crashes_does_not_stop_the_review():
+    import decide.converse as c
+    real = c.converse
+    c.converse = lambda *_: 1 / 0
+    try:
+        out = review.review_workbench([turn(0, A, "boom", [1e6, 2e6])])
+    finally:
+        c.converse = real
+    assert out[0]["now"][1] == "crashed (ZeroDivisionError)"
+
+
 def test_pages_send_the_session_and_ask_for_feedback():
     for page in ("page.html", "decide.html"):
         html = open(os.path.join(ROOT, "api", page)).read()

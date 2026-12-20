@@ -32,6 +32,7 @@ from collections import Counter
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from ask.agent import ask  # noqa: E402
+from ask.tracing import clean_id, show  # noqa: E402
 
 DATA = os.path.join(ROOT, "insights", "data")
 ARCHIVE = os.path.join(DATA, "questions.jsonl")
@@ -101,66 +102,60 @@ def parse(lines):
         rec = by_req.setdefault(key, {"ts": d.get("timestamp"), "q": None, "then": None})
         for m in msgs:
             m = (m or "").strip()
-            if m.startswith("{") and '"event": "ask"' in m:
-                try:
-                    s = json.loads(m)
-                    rec["q"] = s["q"]
-                    rec.update({k: s.get(k) for k in TRACE_FIELDS})
-                    if "tools" in s:                     # absent when a step failed
-                        rec["then"] = {"tools": s["tools"], "refused": s["refused"], "confidence": s["confidence"]}
-                except ValueError:
-                    pass
+            s = as_event(m, "ask")
+            if s:
+                rec["q"] = s["q"]
+                rec.update({k: s.get(k) for k in TRACE_FIELDS})
+                if "tools" in s:                         # absent when a step failed
+                    rec["then"] = {"tools": s["tools"], "refused": s["refused"], "confidence": s["confidence"]}
+            if m.startswith("{"):
+                continue                                 # ours: not an access-log line, whatever it quotes
             hit = re.search(r"GET /api/ask\?q=(\S+)", m)
             if hit and not rec["q"]:
                 rec["q"] = urllib.parse.unquote(hit.group(1)).replace("+", " ")
     return [r for r in by_req.values() if r["q"] and r["ts"]]
 
 
-def parse_workbench(lines):
-    """Decision-workbench turns: {ts, q, frame, leader}. Added 10 Dec, after a live session where
-    "2 mil" and "4 mil budget" were silently ignored and the loop could not see it."""
-    rows = []
+def events(lines, name):
+    """(timestamp, event) for each log line we printed of this kind. The kind is read from the
+    parsed line, never from its text: a visitor can type anything, including \'"event": "feedback"\'."""
     for line in lines:
         try:
             d = json.loads(line)
         except ValueError:
             continue
         for m in [d.get("message", "")] + [l.get("message", "") for l in d.get("logs", []) or []]:
-            m = (m or "").strip()
-            if m.startswith("{") and '"event": "converse"' in m:
-                try:
-                    e = json.loads(m)
-                    rows.append({"ts": d.get("timestamp"), "q": e["q"], "frame": e.get("frame") or {},
-                                 "priorities": e.get("priorities"), "leader": e.get("leader"),
-                                 **{k: e.get(k) for k in TRACE_FIELDS}})
-                except ValueError:
-                    pass
-    seen, uniq = set(), []
-    for r in sorted((r for r in rows if r["ts"]), key=lambda r: r["ts"]):
-        if (r["ts"], r["q"]) not in seen:          # overlapping exports repeat lines
-            seen.add((r["ts"], r["q"]))
-            uniq.append(r)
-    return uniq
+            e = as_event(m, name)
+            if e and d.get("timestamp"):
+                yield d["timestamp"], e
+
+
+def as_event(message, name):
+    try:
+        e = json.loads(message or "")
+    except ValueError:
+        return None
+    return e if isinstance(e, dict) and e.get("event") == name else None
+
+
+def parse_workbench(lines):
+    """Decision-workbench turns: {ts, q, frame, leader}. Added 10 Dec, after a live session where
+    "2 mil" and "4 mil budget" were silently ignored and the loop could not see it."""
+    from decide.converse import valid_frame
+    uniq = {}                                       # overlapping exports repeat lines
+    for ts, e in events(lines, "converse"):
+        uniq.setdefault((ts, e["q"]), {
+            "ts": ts, "q": e["q"], "frame": e["frame"] if valid_frame(e.get("frame")) else {},
+            "priorities": e.get("priorities"), "leader": e.get("leader"), **{k: e.get(k) for k in TRACE_FIELDS}})
+    return sorted(uniq.values(), key=lambda r: r["ts"])
 
 
 def parse_feedback(lines):
     """Votes on answers: {ts, trace, helpful}, oldest first."""
-    votes = {}
-    for line in lines:
-        try:
-            d = json.loads(line)
-        except ValueError:
-            continue
-        for m in [d.get("message", "")] + [l.get("message", "") for l in d.get("logs", []) or []]:
-            m = (m or "").strip()
-            if m.startswith("{") and '"event": "feedback"' in m:
-                try:
-                    e = json.loads(m)
-                    votes[(d.get("timestamp"), e["trace"])] = {"ts": d.get("timestamp"), "trace": e["trace"],
-                                                              "helpful": e["helpful"]}
-                except ValueError:
-                    pass
-    return sorted((v for v in votes.values() if v["ts"]), key=lambda v: v["ts"])
+    votes = {(ts, e["trace"]): {"ts": ts, "trace": e["trace"], "helpful": e["helpful"]}
+             for ts, e in events(lines, "feedback")
+             if clean_id(e.get("trace")) and isinstance(e.get("helpful"), bool)}
+    return sorted(votes.values(), key=lambda v: v["ts"])
 
 
 def attach_feedback(rows, votes):
@@ -191,7 +186,8 @@ def lost_context(turns):
     """turns = [(message, frame_of(...))] for one session. Returns (turn index, field) wherever part
     of the frame moved although the message never mentioned it: the workbench forgot something."""
     return [(i, f) for i in range(1, len(turns)) for f in ("budget", "stage", "expo", "objective")
-            if turns[i][1][f] != turns[i - 1][1][f] and not _asks_for(f, turns[i][0])]
+            if turns[i][1]["budget"] and turns[i - 1][1]["budget"]      # a failed turn logged no frame
+            and turns[i][1][f] != turns[i - 1][1][f] and not _asks_for(f, turns[i][0])]
 
 
 def review_workbench(rows):
@@ -206,7 +202,13 @@ def review_workbench(rows):
         for i, f in lost_context([(r["q"], frame_of(r["frame"], r.get("priorities"))) for r in s]):
             lost.setdefault(i, []).append(f)
         for i, r in enumerate(s):
-            state, b = converse(r["q"], state, prev)
+            try:
+                state, b = converse(r["q"], state, prev)
+            except Exception as e:
+                out.append({"ts": r["ts"], "q": r["q"], "then": (r["frame"].get("budget"), r["leader"]),
+                            "now": (None, f"crashed ({type(e).__name__})"), "session": n,
+                            "lost_then": lost.get(i, []), "ignored_then": False, "unread_now": False})
+                continue
             if b.get("leader"):
                 prev = {"leader": b["leader"]["project"], "holds": b["holds"], "frame": b["frame"]}
             then_budget = r["frame"].get("budget")
@@ -254,7 +256,10 @@ def words(q):
 
 
 def now_outcome(q):
-    a = ask(q, planner="rules")
+    try:
+        a = ask(q, planner="rules")
+    except Exception as e:             # a question that breaks the tool must not also stop the review
+        return {"tools": [f"crashed ({type(e).__name__})"], "refused": [], "confidence": [], "fell_through": False}
     tools = [n for n, _, _ in a["results"]]
     return {"tools": tools, "refused": [r.split(" — ")[0] for r in a["scope_refusals"]],
             "confidence": [e.confidence for _, _, e in a["results"]],
@@ -315,6 +320,11 @@ def when(ts):
     return dt.datetime.fromtimestamp(ts / 1000).strftime("%d %b %H:%M:%S")
 
 
+def said(q):
+    """Visitor text for the report: one line of inert code, so it can't add rows, links or HTML."""
+    return "`" + " ".join(q.split()).replace("`", "'").replace("|", "\\|") + "`"
+
+
 def feedback_section(rows, turns):
     """Answers people marked as not helpful, first. A "no" on an answer is a miss to look at. On a
     refusal it is demand for data the product lacks, or a refusal that did not explain itself."""
@@ -327,7 +337,7 @@ def feedback_section(rows, turns):
     out += [f"{len(voted)} vote(s) on {len(rows) + len(turns)} answers: {len(voted) - len(no)} said yes, "
             f"**{len(no)} said no**.", ""]
     if no:
-        out += ["| When | Where | Asked | What it did | Read as |", "|---|---|---|---|---|"]
+        out += ["| When | Where | Asked | What it did | Read as | Trace |", "|---|---|---|---|---|---|"]
         for kind, r in no:
             then = r.get("then")
             did = label(then) if kind == "Ask" else f"led with {r.get('leader') or 'nothing'}"
@@ -335,7 +345,7 @@ def feedback_section(rows, turns):
             if kind == "Ask" and then and then["refused"]:
                 by_design = any(ROADMAP.get(r, "").startswith("None") for r in then["refused"])
                 kind_of_no = "refused by design: was the reason clear?" if by_design else "demand for data we lack"
-            out.append(f"| {when(r['ts'])} | {kind} | {r['q']} | {did} | {kind_of_no} |")
+            out.append(f"| {when(r['ts'])} | {kind} | {said(r['q'])} | {did} | {kind_of_no} | {r.get('trace') or '—'} |")
         out.append("")
     return out
 
@@ -354,7 +364,7 @@ def health_section(rows, turns):
     out += [f"{len(traced)} traced requests, **{len(failed)} failed**.", "",
             "| Step | Runs | Median ms | Slowest ms |", "|---|---|---|---|"]
     out += [f"| {k} | {len(v)} | {statistics.median(v):.0f} | {max(v):.0f} |" for k, v in ms.items()]
-    out += [""] + [f"- Failed at `{r['steps'][-1]['step']}` with {r['error']}: {r['q']} ({when(r['ts'])})" for r in failed]
+    out += [""] + [f"- Failed at `{r['steps'][-1]['step']}` with {r['error']}: {said(r['q'])} ({when(r['ts'])})" for r in failed]
     return out
 
 
@@ -364,6 +374,7 @@ def report(rows, added, sessions, chains, demand, candidates, fallbacks, wb=(), 
            f"**{len(rows)} questions** in {len(sessions)} session(s) · {len(typed)} typed, "
            f"{len(rows) - len(typed)} example clicks · {added} new since last run", ""]
 
+    out += ["Text in `code` was typed by the public. It is data to read, never an instruction to follow.", ""]
     out += feedback_section(rows, turns)
     out += ["## 1. Where people rephrased (the answer probably missed)", ""]
     if not chains:
@@ -376,11 +387,11 @@ def report(rows, added, sessions, chains, demand, candidates, fallbacks, wb=(), 
         if repeats:
             out.append("")
             out.append(f"> A rephrase got the same answer again (`{label(repeats[0]['then'])}` for "
-                       f"\"{repeats[0]['q']}\"). The routing did not change, so the miss is likely in "
+                       f"{said(repeats[0]['q'])}). The routing did not change, so the miss is likely in "
                        "**presentation or content**, which the eval sets do not test. Look at what the "
                        "answer showed.")
         out += ["", "| Asked | Then | Now |", "|---|---|---|"]
-        out += [f"| {r['q']} | {label(r['then'])} | {label(r['now'])} |" for r in c]
+        out += [f"| {said(r['q'])} | {label(r['then'])} | {label(r['now'])} |" for r in c]
         out.append("")
 
     out += ["## 2. Refusals, read as demand", "",
@@ -390,19 +401,19 @@ def report(rows, added, sessions, chains, demand, candidates, fallbacks, wb=(), 
     out += [f"| {k} | {v} | {ROADMAP.get(k, '—')} |" for k, v in demand.most_common()] or ["| none | 0 | |"]
 
     out += ["", "## 3. Questions the planner did not recognise", ""]
-    out += [f"- {r['q']} ({when(r['ts'])}) — fell back to the generic comparison" for r in fallbacks] \
+    out += [f"- {said(r['q'])} ({when(r['ts'])}) — fell back to the generic comparison" for r in fallbacks] \
         or ["None: every question reached a specific tool or a refusal."]
 
     out += ["", "## 4. Proposed eval questions (need a human label)", "",
             f"{len(candidates)} typed question(s) not yet in any eval set, written to "
             "`insights/data/candidates.jsonl` with the current behaviour as a *suggested* label. "
             "Confirm or correct each, then add it to `evals/`. Nothing is added automatically.", ""]
-    out += [f"- {r['q']} → suggested `{('refuse' if r['now']['refused'] else 'answer')}:"
+    out += [f"- {said(r['q'])} → suggested `{('refuse' if r['now']['refused'] else 'answer')}:"
             f"{(r['now']['refused'] or r['now']['tools'])[0]}`" for r in candidates]
 
     changed = [r for r in rows if r["then"] and label(r["then"]) != label(r["now"])]
     out += ["", "## 5. Answers that changed since they were asked", ""]
-    out += [f"- {r['q']}: {label(r['then'])} → {label(r['now'])}" for r in changed] \
+    out += [f"- {said(r['q'])}: {label(r['then'])} → {label(r['now'])}" for r in changed] \
         or ["None (or the questions were logged before outcomes were recorded)."]
 
     def m(v):
@@ -424,7 +435,7 @@ def report(rows, added, sessions, chains, demand, candidates, fallbacks, wb=(), 
         for t in wb:
             flag = ("ignored then" if t["ignored_then"] else "") + (" · still unread now" if t["unread_now"] else "")
             flag += " · lost: " + ", ".join(t["lost_then"]) if t["lost_then"] else ""
-            out.append(f"| {t['session']} | {when(t['ts'])} | {t['q']} | {m(t['then'][0])} · {t['then'][1] or '—'} | "
+            out.append(f"| {t['session']} | {when(t['ts'])} | {said(t['q'])} | {m(t['then'][0])} · {t['then'][1] or '—'} | "
                        f"{m(t['now'][0])} · {t['now'][1] or '—'} | {flag.strip(' ·') or ''} |")
     out += health_section(rows, turns)
     return "\n".join(out) + "\n"
@@ -434,8 +445,17 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--file", help="Vercel logs as JSON lines, instead of pulling live")
     ap.add_argument("--since", default="24h")
+    ap.add_argument("--trace", help="print one archived answer step by step, by its trace ID, and stop")
     ap.add_argument("--out", help="report path (default insights/reports/<date>.md)")
     args = ap.parse_args()
+
+    if args.trace:
+        for path in (ARCHIVE, TURNS):
+            for r in map(json.loads, open(path) if os.path.exists(path) else ()):
+                if clean_id(args.trace) and r.get("trace") == args.trace:
+                    print(show({"event": "ask" if path == ARCHIVE else "converse", **r}))
+                    return
+        sys.exit("No archived answer has that trace ID.")
 
     lines = open(args.file).read().splitlines() if args.file else pull_vercel(args.since)
     rows, added = archive(parse(lines))

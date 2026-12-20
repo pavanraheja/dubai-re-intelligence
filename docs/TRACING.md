@@ -64,7 +64,8 @@ from a laptop; the live figures are in section 7 of the loop's report.
 
 **Privacy.** Both IDs are random numbers. `sid` lives in the page's memory: there is no cookie and
 nothing is stored in the browser, so reloading the page starts a new one. No IP or header is logged. The server drops
-any session ID that isn't 32 hex characters. The questions people type stay out of git.
+any session ID that isn't 32 hex characters, and any conversation state it doesn't recognise, so
+neither can be used to slip something else into the log. The questions people type stay out of git.
 
 ## How the loop uses it
 
@@ -78,6 +79,16 @@ any session ID that isn't 32 hex characters. The questions people type stay out 
 3. **Lost context** (section 6). If the budget, stage, Expo choice or objective moved and the
    message never mentioned it, the turn is flagged.
 4. **Failures and slow steps** (section 7).
+
+Each "no" shows its trace ID. To see what happened inside that answer:
+
+```bash
+python insights/review.py --trace <trace id>
+```
+
+**Anyone can type into this log.** So the report prints visitors' words as inert code, an event's
+kind is read from the parsed line rather than its text, and a question that crashes the tool is
+reported instead of stopping the review.
 
 A vote changes nothing by itself. It moves an answer up the list for a person to read.
 

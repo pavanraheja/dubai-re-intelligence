@@ -71,7 +71,7 @@ Say: *"Unit tests only cover what I thought of. The loop replays what people act
 | "Why these weights?" | [`SCORING.md`](SCORING.md#the-five-investor-objectives-presets): five investor objectives, each written down so it can be argued with |
 | "How do you debug a wrong answer?" | [`TRACING.md`](TRACING.md): the trace of one question, step by step, and how a "No" vote reaches the review list |
 | "Can I try to break it?" | [`REPLAY_SANDBOX.md`](REPLAY_SANDBOX.md#try-it-three-commands-no-key-about-a-minute): three commands, and how to break it on purpose |
-| "What has gone wrong so far?" | [`INCIDENTS.md`](INCIDENTS.md): 16 incidents, 6 of them S1, each with its fix and the guard it left |
+| "What has gone wrong so far?" | [`INCIDENTS.md`](INCIDENTS.md): 17 incidents, 6 of them S1, each with its fix and the guard it left |
 | "How would you run this in production?" | [`RUNBOOK.md`](RUNBOOK.md): deploy, rollback, logs, and the steps when a live answer looks wrong |
 
 ## If something goes wrong live

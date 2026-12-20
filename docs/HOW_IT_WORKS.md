@@ -178,7 +178,7 @@ repo. [`AGENTS.md`](../AGENTS.md) is where an agent starts.
 |---|---|---|
 | **Refusal gate** | Questions the data can't support | `ask/evidence.py` |
 | **Evals**: 138 labelled questions in five sets | Wrong routing; missed refusals (must be 0) | [`evals/README.md`](../evals/README.md) |
-| **Unit tests**: 73 (ask 16, engine 15, conversation 26, tracing and loop 16) | Specific behaviours: never pool, never pick, every reply number comes from the engine, budgets always read | `ask/test_ask.py`, `decide/test_*.py`, `insights/test_loop.py` |
+| **Unit tests**: 78 (ask 16, engine 15, conversation 26, tracing and loop 21) | Specific behaviours: never pool, never pick, every reply number comes from the engine, budgets always read | `ask/test_ask.py`, `decide/test_*.py`, `insights/test_loop.py` |
 | **Traces and votes** | Which step went wrong, and which answers people said didn't help | [`TRACING.md`](TRACING.md) |
 | **Learning loop** | What tests miss: rephrase chains, presentation misses, budgets that silently didn't apply, conversations that forgot something | [`REPLAY_SANDBOX.md`](REPLAY_SANDBOX.md) |
 | **Human gate** | The loop writing a bug into the test set | Every eval label is approved by a person |
@@ -186,7 +186,7 @@ repo. [`AGENTS.md`](../AGENTS.md) is where an agent starts.
 
 ## 9. What went wrong along the way
 
-16 incidents so far, each with how it was found, the fix and the guard it left:
+17 incidents so far, each with how it was found, the fix and the guard it left:
 [`INCIDENTS.md`](INCIDENTS.md). The ones that shaped the design:
 
 | What happened | What it changed |
@@ -239,7 +239,7 @@ serverless). With the optional Claude planner, about $0.11 per 100 questions on 
 
 **How do you know it works?** First-contact scores, recorded before tuning: 34/40 on questions
 written by a model that never saw the code, and 18/30 on everyday phrasing. Real use found 9 of the
-16 incidents, which is why the learning loop exists.
+17 incidents, which is why the learning loop exists.
 
 **What would it take to add an area?** The engine is area-agnostic. Business Bay was scanned
 first, because 45% of its sales are resales or ready units (vs 6% here), which would make exit

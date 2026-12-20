@@ -16,14 +16,17 @@ What it does, in order:
      signal that caught the pooled-trend bug on 28 Sep.
   4. Count refusals by category and map them to roadmap items. A refusal is
      correct behaviour, and also demand for data the product does not have.
-  5. Propose every new typed question as an eval candidate, labelled with what
+  5. Put answers people marked "no, this didn't answer my question" first.
+  6. Check that each workbench conversation kept its budget, stage, Expo choice and
+     objective from turn to turn.
+  7. Propose every new typed question as an eval candidate, labelled with what
      the tool does now, for a human to confirm or correct.
 
 What it deliberately does NOT do: change any rule, threshold or eval label by
 itself. A public text box that rewrote its own rules could be steered by anyone
 typing into it. The loop proposes; a person approves.
 """
-import argparse, datetime as dt, json, os, re, subprocess, sys, urllib.parse
+import argparse, datetime as dt, json, os, re, statistics, subprocess, sys, urllib.parse
 from collections import Counter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -32,6 +35,8 @@ from ask.agent import ask  # noqa: E402
 
 DATA = os.path.join(ROOT, "insights", "data")
 ARCHIVE = os.path.join(DATA, "questions.jsonl")
+TURNS = os.path.join(DATA, "workbench.jsonl")
+FEEDBACK = os.path.join(DATA, "feedback.jsonl")
 REPORTS = os.path.join(ROOT, "insights", "reports")
 EVAL_FILES = [os.path.join(ROOT, "evals", f) for f in
               ("questions_v1.jsonl", "questions_independent_v1.jsonl", "questions_everyday_v1.jsonl")]
@@ -60,6 +65,28 @@ def pull_vercel(since):
     return out.stdout.splitlines()
 
 
+# From ask/tracing.py; None on lines logged before 20 Dec 2026.
+TRACE_FIELDS = ("trace", "sid", "version", "ms", "error", "steps")
+
+
+def split_sessions(rows):
+    """One list per visitor session. Rows with a session ID are grouped by it. Older rows have
+    none, so they fall back to the 30-minute gap, which mixes people who were on at the same time."""
+    by_id, sessions, cur = {}, [], []
+    for r in rows:
+        if r.get("sid"):
+            if r["sid"] not in by_id:
+                by_id[r["sid"]] = []
+                sessions.append(by_id[r["sid"]])
+            by_id[r["sid"]].append(r)
+            continue
+        if not cur or (r["ts"] - cur[-1]["ts"]) / 60000 > SESSION_GAP_MINUTES:
+            cur = []
+            sessions.append(cur)
+        cur.append(r)
+    return sessions
+
+
 def parse(lines):
     """Log lines → {ts, q, then}. Reads both the structured 'ask' line and the plain
     access-log line, and merges them per request."""
@@ -77,8 +104,10 @@ def parse(lines):
             if m.startswith("{") and '"event": "ask"' in m:
                 try:
                     s = json.loads(m)
-                    rec["q"], rec["then"] = s["q"], {"tools": s["tools"], "refused": s["refused"],
-                                                     "confidence": s["confidence"]}
+                    rec["q"] = s["q"]
+                    rec.update({k: s.get(k) for k in TRACE_FIELDS})
+                    if "tools" in s:                     # absent when a step failed
+                        rec["then"] = {"tools": s["tools"], "refused": s["refused"], "confidence": s["confidence"]}
                 except ValueError:
                     pass
             hit = re.search(r"GET /api/ask\?q=(\S+)", m)
@@ -102,7 +131,8 @@ def parse_workbench(lines):
                 try:
                     e = json.loads(m)
                     rows.append({"ts": d.get("timestamp"), "q": e["q"], "frame": e.get("frame") or {},
-                                 "leader": e.get("leader")})
+                                 "priorities": e.get("priorities"), "leader": e.get("leader"),
+                                 **{k: e.get(k) for k in TRACE_FIELDS}})
                 except ValueError:
                     pass
     seen, uniq = set(), []
@@ -113,22 +143,69 @@ def parse_workbench(lines):
     return uniq
 
 
+def parse_feedback(lines):
+    """Votes on answers: {ts, trace, helpful}, oldest first."""
+    votes = {}
+    for line in lines:
+        try:
+            d = json.loads(line)
+        except ValueError:
+            continue
+        for m in [d.get("message", "")] + [l.get("message", "") for l in d.get("logs", []) or []]:
+            m = (m or "").strip()
+            if m.startswith("{") and '"event": "feedback"' in m:
+                try:
+                    e = json.loads(m)
+                    votes[(d.get("timestamp"), e["trace"])] = {"ts": d.get("timestamp"), "trace": e["trace"],
+                                                              "helpful": e["helpful"]}
+                except ValueError:
+                    pass
+    return sorted((v for v in votes.values() if v["ts"]), key=lambda v: v["ts"])
+
+
+def attach_feedback(rows, votes):
+    """Put each vote on the answer it is about. The last vote on an answer wins."""
+    last = {v["trace"]: v["helpful"] for v in votes}
+    for r in rows:
+        r["helpful"] = last.get(r.get("trace"))
+
+
+# What a message has to mention before each part of the frame may move.
+def _asks_for(field, q):
+    from decide.converse import PRIORITY_WORDS
+    q = re.sub(r"\d+\s*(years?|yrs?)", "", q.lower())        # "in 3 years" is not a budget
+    if re.search(r"\b(reset|start over|clear)\b", q):
+        return True
+    return bool({"budget": lambda: re.search(r"\d|million|\bmil\b", q),
+                 "stage": lambda: re.search(r"off[- ]?plan|ready|stage|move in|completed|handed over", q),
+                 "expo": lambda: "expo" in q,
+                 "objective": lambda: any(w in q for ws in PRIORITY_WORDS.values() for w in ws)}[field]())
+
+
+def frame_of(frame, priorities):
+    return {"budget": [round(float(x)) for x in frame.get("budget") or []], "stage": frame.get("stage"),
+            "expo": frame.get("include_expo"), "objective": sorted(priorities or [])}
+
+
+def lost_context(turns):
+    """turns = [(message, frame_of(...))] for one session. Returns (turn index, field) wherever part
+    of the frame moved although the message never mentioned it: the workbench forgot something."""
+    return [(i, f) for i in range(1, len(turns)) for f in ("budget", "stage", "expo", "objective")
+            if turns[i][1][f] != turns[i - 1][1][f] and not _asks_for(f, turns[i][0])]
+
+
 def review_workbench(rows):
     """Replay each workbench session through the current code, carrying state the way the page
     does, and flag turns that mention a number but left the budget where it was."""
     from decide.converse import converse, parse_budget
-    sessions, cur = [], []
-    for r in rows:
-        if cur and (r["ts"] - cur[-1]["ts"]) / 60000 > SESSION_GAP_MINUTES:
-            sessions.append(cur)
-            cur = []
-        cur.append(r)
-    if cur:
-        sessions.append(cur)
+    sessions = split_sessions(rows)
     out = []
-    for s in sessions:
+    for n, s in enumerate(sessions, 1):
         state, prev, before = {}, None, None
-        for r in s:
+        lost = {}
+        for i, f in lost_context([(r["q"], frame_of(r["frame"], r.get("priorities"))) for r in s]):
+            lost.setdefault(i, []).append(f)
+        for i, r in enumerate(s):
             state, b = converse(r["q"], state, prev)
             if b.get("leader"):
                 prev = {"leader": b["leader"]["project"], "holds": b["holds"], "frame": b["frame"]}
@@ -140,18 +217,18 @@ def review_workbench(rows):
                            and [round(x) for x in meant] != [round(float(x)) for x in before])
             out.append({"ts": r["ts"], "q": r["q"], "then": (then_budget, r["leader"]),
                         "now": (b["frame"]["budget"], (b.get("leader") or {}).get("project")),
-                        "ignored_then": ignored,
+                        "session": n, "lost_then": lost.get(i, []), "ignored_then": ignored,
                         "unread_now": any("did not read a budget" in n for n in b.get("notes", []))})
             before = then_budget
     return out
 
 
-def archive(new):
+def archive(new, path=ARCHIVE, key="q"):
     os.makedirs(DATA, exist_ok=True)
-    old = [json.loads(l) for l in open(ARCHIVE)] if os.path.exists(ARCHIVE) else []
-    seen = {(r["ts"], r["q"]) for r in old}
-    added = [r for r in new if (r["ts"], r["q"]) not in seen]
-    with open(ARCHIVE, "a") as f:
+    old = [json.loads(l) for l in open(path)] if os.path.exists(path) else []
+    seen = {(r["ts"], r[key]) for r in old}
+    added = [r for r in new if (r["ts"], r[key]) not in seen]
+    with open(path, "a") as f:
         for r in added:
             f.write(json.dumps(r) + "\n")
     return sorted(old + added, key=lambda r: r["ts"]), len(added)
@@ -200,14 +277,7 @@ def analyse(rows):
         r["typed"] = r["q"].strip().lower() not in chips
         r["now"] = now_outcome(r["q"])
 
-    sessions, cur = [], []
-    for r in rows:
-        if cur and (r["ts"] - cur[-1]["ts"]) / 60000 > SESSION_GAP_MINUTES:
-            sessions.append(cur)
-            cur = []
-        cur.append(r)
-    if cur:
-        sessions.append(cur)
+    sessions = split_sessions(rows)
 
     chains = []
     for s in sessions:
@@ -245,12 +315,56 @@ def when(ts):
     return dt.datetime.fromtimestamp(ts / 1000).strftime("%d %b %H:%M:%S")
 
 
-def report(rows, added, sessions, chains, demand, candidates, fallbacks, wb=()):
+def feedback_section(rows, turns):
+    """Answers people marked as not helpful, first. A "no" on an answer is a miss to look at. On a
+    refusal it is demand for data the product lacks, or a refusal that did not explain itself."""
+    voted = [(kind, r) for kind, rs in (("Ask", rows), ("Workbench", turns)) for r in rs
+             if r.get("helpful") is not None]
+    no = [(kind, r) for kind, r in voted if not r["helpful"]]
+    out = ["## 0. Did the answer help?", ""]
+    if not voted:
+        return out + ["No votes yet.", ""]
+    out += [f"{len(voted)} vote(s) on {len(rows) + len(turns)} answers: {len(voted) - len(no)} said yes, "
+            f"**{len(no)} said no**.", ""]
+    if no:
+        out += ["| When | Where | Asked | What it did | Read as |", "|---|---|---|---|---|"]
+        for kind, r in no:
+            then = r.get("then")
+            did = label(then) if kind == "Ask" else f"led with {r.get('leader') or 'nothing'}"
+            kind_of_no = "a miss: look at it"
+            if kind == "Ask" and then and then["refused"]:
+                by_design = any(ROADMAP.get(r, "").startswith("None") for r in then["refused"])
+                kind_of_no = "refused by design: was the reason clear?" if by_design else "demand for data we lack"
+            out.append(f"| {when(r['ts'])} | {kind} | {r['q']} | {did} | {kind_of_no} |")
+        out.append("")
+    return out
+
+
+def health_section(rows, turns):
+    """Failures, and where the time goes, from the steps in each trace."""
+    traced = [r for r in [*rows, *turns] if r.get("steps")]
+    out = ["", "## 7. Failures and slow steps", ""]
+    if not traced:
+        return out + ["No traced requests in the archive yet."]
+    ms = {}
+    for r in traced:
+        for s in r["steps"]:
+            ms.setdefault(s["step"], []).append(s["ms"])
+    failed = [r for r in traced if r.get("error")]
+    out += [f"{len(traced)} traced requests, **{len(failed)} failed**.", "",
+            "| Step | Runs | Median ms | Slowest ms |", "|---|---|---|---|"]
+    out += [f"| {k} | {len(v)} | {statistics.median(v):.0f} | {max(v):.0f} |" for k, v in ms.items()]
+    out += [""] + [f"- Failed at `{r['steps'][-1]['step']}` with {r['error']}: {r['q']} ({when(r['ts'])})" for r in failed]
+    return out
+
+
+def report(rows, added, sessions, chains, demand, candidates, fallbacks, wb=(), turns=()):
     typed = [r for r in rows if r["typed"]]
     out = [f"# Question log review — {dt.date.today():%d %b %Y}", "",
            f"**{len(rows)} questions** in {len(sessions)} session(s) · {len(typed)} typed, "
            f"{len(rows) - len(typed)} example clicks · {added} new since last run", ""]
 
+    out += feedback_section(rows, turns)
     out += ["## 1. Where people rephrased (the answer probably missed)", ""]
     if not chains:
         out.append("No rephrase chains.")
@@ -300,13 +414,19 @@ def report(rows, added, sessions, chains, demand, candidates, fallbacks, wb=()):
         flagged = [t for t in wb if t["ignored_then"]]
         out.append(f"{len(wb)} turns. **{len(flagged)} gave a new budget that did not take effect then** "
                    "(a silent ignore: the person changed the budget and the screen did not).")
-        out.append("Replayed now: " + ("every one of them now moves the budget." if all(
-            t["now"][0] != t["then"][0] for t in flagged) else "some still do not move the budget: see the flags."))
-        out += ["", "| When | Said | Budget · leader then | Budget · leader now | Flag |", "|---|---|---|---|---|"]
+        if flagged:
+            out.append("Replayed now: " + ("every one of them now moves the budget." if all(
+                t["now"][0] != t["then"][0] for t in flagged) else "some still do not move the budget: see the flags."))
+        forgot = [t for t in wb if t["lost_then"]]
+        out.append(f"**{len(forgot)} turn(s) lost context**: part of the frame moved although the message "
+                   "never mentioned it.")
+        out += ["", "| Session | When | Said | Budget · leader then | Budget · leader now | Flag |", "|---|---|---|---|---|---|"]
         for t in wb:
             flag = ("ignored then" if t["ignored_then"] else "") + (" · still unread now" if t["unread_now"] else "")
-            out.append(f"| {when(t['ts'])} | {t['q']} | {m(t['then'][0])} · {t['then'][1] or '—'} | "
+            flag += " · lost: " + ", ".join(t["lost_then"]) if t["lost_then"] else ""
+            out.append(f"| {t['session']} | {when(t['ts'])} | {t['q']} | {m(t['then'][0])} · {t['then'][1] or '—'} | "
                        f"{m(t['now'][0])} · {t['now'][1] or '—'} | {flag.strip(' ·') or ''} |")
+    out += health_section(rows, turns)
     return "\n".join(out) + "\n"
 
 
@@ -319,19 +439,25 @@ def main():
 
     lines = open(args.file).read().splitlines() if args.file else pull_vercel(args.since)
     rows, added = archive(parse(lines))
+    turns, _ = archive(parse_workbench(lines), TURNS)
+    votes, _ = archive(parse_feedback(lines), FEEDBACK, "trace")
+    attach_feedback(rows, votes)
+    attach_feedback(turns, votes)
     sessions, chains, demand, candidates, fallbacks = analyse(rows)
 
     os.makedirs(REPORTS, exist_ok=True)
     path = args.out or os.path.join(REPORTS, f"{dt.date.today()}.md")
-    wb = review_workbench(parse_workbench(lines))
-    open(path, "w").write(report(rows, added, sessions, chains, demand, candidates, fallbacks, wb))
+    wb = review_workbench(turns)
+    open(path, "w").write(report(rows, added, sessions, chains, demand, candidates, fallbacks, wb, turns))
     with open(os.path.join(DATA, "candidates.jsonl"), "w") as f:
         for r in candidates:
             f.write(json.dumps({"q": r["q"], "suggested": ("refuse:" + r["now"]["refused"][0])
                                 if r["now"]["refused"] else "answer:" + r["now"]["tools"][0],
                                 "status": "needs human label"}) + "\n")
     print(f"{len(rows)} questions · {len(chains)} rephrase chain(s) · {len(candidates)} candidate(s) · "
-          f"{len(wb)} workbench turns, {sum(t['ignored_then'] for t in wb)} silently ignored then → {path}")
+          f"{len(wb)} workbench turns, {sum(t['ignored_then'] for t in wb)} silently ignored then, "
+          f"{sum(bool(t['lost_then']) for t in wb)} lost context · "
+          f"{sum(r['helpful'] is False for r in [*rows, *turns])} marked not helpful → {path}")
 
 
 if __name__ == "__main__":

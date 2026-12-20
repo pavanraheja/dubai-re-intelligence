@@ -75,6 +75,7 @@ Any change to refusals, routing or tools follows the same loop.
    python ask/test_ask.py       # 16 unit tests
    python decide/test_decide.py # 15 engine tests (if you touched decide/)
    python decide/test_converse.py  # 26 conversation tests: budgets, named projects, exit questions, shared objectives
+   python insights/test_loop.py    # 16 tests: traces, sessions, votes, conversations keep their frame
    ```
    A **missed refusal** (answering what should have been refused) is the expensive error and must stay at 0. An over-refusal or wrong tool is annoying, not dangerous, but still has to be fixed before merging.
 

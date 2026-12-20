@@ -11,8 +11,10 @@ description: Turn what real visitors asked into approved eval cases and roadmap 
    (or `--file logs.jsonl` for a saved export). It archives every question to
    `insights/data/` (git-ignored: visitors' questions never go in the repo).
 2. **Read the report** in `insights/reports/<date>.md`, in this order:
+   - **"No" votes (section 0):** answers people said did not help. Start here. To see
+     what happened inside one, run `python ask/tracing.py "<question>"`.
    - **Rephrase chains:** a question followed within 2 minutes by a similar one.
-     People rephrase when the answer missed. Start here.
+     People rephrase when the answer missed.
    - **Replay:** what the visitor saw then against what the current code says now.
    - **Refusals by category:** correct behaviour, but also demand for data the
      product doesn't have. Map each to a roadmap item.
@@ -22,12 +24,14 @@ description: Turn what real visitors asked into approved eval cases and roadmap 
      "ignored then" marks a budget the person gave that did not change the frame
      (the 10 Dec "2 mil" bug). Each one must move the budget now; if not, add a
      case to `decide/test_converse.py` and fix `parse_budget`.
+     "lost: budget" marks part of the frame that moved although the message never
+     mentioned it. Add that conversation to `TALKS` in `insights/test_loop.py`.
 3. **A person decides each candidate label**: confirm it, correct it, or drop it.
    Never accept labels in bulk.
 4. **Add the approved cases** to the right file in `evals/` (real visitor
    questions go in the `real_user` split).
 5. **If a case fails, fix the rule or tool**, then run
-   `python evals/run_eval.py` and `python ask/test_ask.py`.
+   `python evals/run_eval.py`, `python ask/test_ask.py` and `python insights/test_loop.py`.
 
 ## Before calling it finished
 

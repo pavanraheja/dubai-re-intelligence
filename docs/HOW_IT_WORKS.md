@@ -89,7 +89,8 @@ evidence view links back, and both link to Ask.
    basis, caveats and a confidence grade (thin samples, unlike comparisons and stale data lower it).
 5. **Show:** sales counts lead for volume questions and price for price questions. A partial last
    month is flagged.
-6. **Log** one line (question, tools, refusals, confidence; nothing identifying) for the learning loop.
+6. **Trace:** log one line with each step's inputs, result and time (nothing identifying), and ask
+   "Did this answer your question?". See [the trace of one question](TRACING.md).
 
 **Decide in the workbench** (`/decide` → `/api/converse`):
 
@@ -177,14 +178,15 @@ repo. [`AGENTS.md`](../AGENTS.md) is where an agent starts.
 |---|---|---|
 | **Refusal gate** | Questions the data can't support | `ask/evidence.py` |
 | **Evals**: 138 labelled questions in five sets | Wrong routing; missed refusals (must be 0) | [`evals/README.md`](../evals/README.md) |
-| **Unit tests**: 57 (ask 16, engine 15, conversation 26) | Specific behaviours: never pool, never pick, every reply number comes from the engine, budgets always read | `ask/test_ask.py`, `decide/test_*.py` |
-| **Learning loop** | What tests miss: rephrase chains, presentation misses, budgets that silently didn't apply | [`REPLAY_SANDBOX.md`](REPLAY_SANDBOX.md) |
+| **Unit tests**: 73 (ask 16, engine 15, conversation 26, tracing and loop 16) | Specific behaviours: never pool, never pick, every reply number comes from the engine, budgets always read | `ask/test_ask.py`, `decide/test_*.py`, `insights/test_loop.py` |
+| **Traces and votes** | Which step went wrong, and which answers people said didn't help | [`TRACING.md`](TRACING.md) |
+| **Learning loop** | What tests miss: rephrase chains, presentation misses, budgets that silently didn't apply, conversations that forgot something | [`REPLAY_SANDBOX.md`](REPLAY_SANDBOX.md) |
 | **Human gate** | The loop writing a bug into the test set | Every eval label is approved by a person |
 | **Incident log** | Repeats: each incident leaves a guard | [`INCIDENTS.md`](INCIDENTS.md) |
 
 ## 9. What went wrong along the way
 
-15 incidents so far, each with how it was found, the fix and the guard it left:
+16 incidents so far, each with how it was found, the fix and the guard it left:
 [`INCIDENTS.md`](INCIDENTS.md). The ones that shaped the design:
 
 | What happened | What it changed |
@@ -199,6 +201,10 @@ repo. [`AGENTS.md`](../AGENTS.md) is where an agent starts.
 | No price range in the evidence table; a slider labelled "undefined" | Price range (middle 80%) and in-budget share shown; scoring explained in [`SCORING.md`](SCORING.md) |
 
 ## 10. Systematic answers (FAQ)
+
+**How do you debug a wrong answer?** Open its trace: what was refused, which tool ran with which
+inputs, how many rows it used, how long each step took. `python ask/tracing.py "your question"`
+prints one. See [`TRACING.md`](TRACING.md).
 
 **Can a model invent a number?** No. On the live site no model is called. With a key set, the
 planner may only name one of seven known tools, and the writer's text is discarded if it contains
@@ -233,7 +239,7 @@ serverless). With the optional Claude planner, about $0.11 per 100 questions on 
 
 **How do you know it works?** First-contact scores, recorded before tuning: 34/40 on questions
 written by a model that never saw the code, and 18/30 on everyday phrasing. Real use found 9 of the
-15 incidents, which is why the learning loop exists.
+16 incidents, which is why the learning loop exists.
 
 **What would it take to add an area?** The engine is area-agnostic. Business Bay was scanned
 first, because 45% of its sales are resales or ready units (vs 6% here), which would make exit
@@ -251,6 +257,7 @@ one command. See [`RUNBOOK.md`](RUNBOOK.md).
 | How projects are scored | [`SCORING.md`](SCORING.md) |
 | The agents, one by one | [`agents/README.md`](../agents/README.md) |
 | How it's measured | [`evals/README.md`](../evals/README.md) · [`REPLAY_SANDBOX.md`](REPLAY_SANDBOX.md) |
+| What happened inside one answer | [`TRACING.md`](TRACING.md) |
 | What went wrong | [`INCIDENTS.md`](INCIDENTS.md) |
 | Running, deploying, rolling back | [`RUNBOOK.md`](RUNBOOK.md) |
 | Presenting it | [`DEMO.md`](DEMO.md) |

@@ -61,7 +61,7 @@ through a person.
 
 | Agent | What it does | When it runs | Code | Skill |
 |---|---|---|---|---|
-| **Learning loop** | Reads real questions, replays them on current code, flags rephrases (a sign the answer missed), counts refusal demand, proposes new eval questions. Also replays **decision-workbench conversations** and flags a budget the person gave that did not take effect (added 10 Dec, after "2 mil" was silently ignored live) | On demand; reads recent production logs | [`insights/review.py`](../insights/review.py) | [review-learning-loop](../skills/review-learning-loop/SKILL.md) |
+| **Learning loop** | Reads real questions and their [traces](../docs/TRACING.md), lists "No" votes first, replays them on current code, flags rephrases (a sign the answer missed), counts refusal demand, proposes new eval questions. Also replays **decision-workbench conversations** and flags a budget the person gave that did not take effect (added 10 Dec, after "2 mil" was silently ignored live) | On demand; reads recent production logs | [`insights/review.py`](../insights/review.py) | [review-learning-loop](../skills/review-learning-loop/SKILL.md) |
 | **Eval grader** | Scores the question agent on 138 labelled questions (12 typed on the live site); reports missed refusals and over-refusals separately. The workbench is held by 38 unit tests (`decide/test_*.py`) | Before every change | [`evals/run_eval.py`](../evals/run_eval.py) | [dubai-property-questions](../skills/dubai-property-questions/SKILL.md) |
 | **Data pipeline** | Pulls registry sales, writes the extract and a report of what was kept and dropped | When data needs refreshing | [`pipeline/fetch_dld.py`](../pipeline/fetch_dld.py) | [refresh-data](../skills/refresh-data/SKILL.md) |
 

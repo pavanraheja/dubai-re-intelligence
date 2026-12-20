@@ -50,6 +50,8 @@ svg{width:100%;height:auto;display:block}
 .how li{margin-bottom:4px}
 a{color:var(--accent)}
 .muted{color:var(--muted)}
+.fb{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px;color:var(--muted)}
+.fb button{font:inherit;padding:3px 12px;min-height:28px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 </style>
 </head>
 <body>
@@ -97,6 +99,22 @@ a{color:var(--accent)}
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const title = s => esc(String(s).toLowerCase().replace(/\b\w/g, c => c.toUpperCase()));
+// A random ID for this page visit, kept in memory only: no cookie, nothing about you. It lets
+// the review loop tell two visitors apart. Reload the page and it is a new one.
+const SID = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, "0")).join("");
+function feedback(trace) {
+  const d = document.createElement("div");
+  d.className = "fb";
+  d.innerHTML = `<span role="status">Did this answer your question?</span><button type="button">Yes</button><button type="button">No</button>`;
+  d.querySelectorAll("button").forEach((b, i) => b.addEventListener("click", async () => {
+    d.querySelectorAll("button").forEach(x => x.disabled = true);
+    const ok = await fetch("/api/feedback", {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({trace, helpful: i === 0})}).then(r => r.ok, () => false);
+    if (!ok) { d.firstChild.textContent = "That didn't save. Try again?"; d.querySelectorAll("button").forEach(x => x.disabled = false); return; }
+    d.innerHTML = `<span role="status">${i === 0 ? "Thanks." : "Thanks. Marked for review."}</span>`;
+  }));
+  return d;
+}
 const n = v => v == null ? "—" : Number(v).toLocaleString("en-US", {maximumFractionDigits: 1});
 
 fetch("/api/meta").then(r => r.json()).then(m => {
@@ -236,9 +254,11 @@ async function go(q, opening = false) {
   const mine = ++seq;
   if (!opening) $("#q").value = q;
   $("#out").innerHTML = `<p class="muted">Working…</p>`;
-  const r = await fetch("/api/ask?q=" + encodeURIComponent(q));
+  const r = await fetch("/api/ask?q=" + encodeURIComponent(q), {headers: {"X-Session-Id": SID}});
   const a = await r.json();
-  if (mine === seq) render(a);
+  if (mine !== seq) return;
+  render(a);
+  if (!opening) $("#out .card").appendChild(feedback(a.trace));
 }
 $("#q").addEventListener("input", () => { typed = true; });
 $("#f").addEventListener("submit", e => { e.preventDefault(); go($("#q").value); });

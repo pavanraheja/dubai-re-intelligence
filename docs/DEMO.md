@@ -69,8 +69,9 @@ Say: *"Unit tests only cover what I thought of. The loop replays what people act
 |---|---|
 | "How does it all fit together? Which parts are AI?" | [`HOW_IT_WORKS.md`](HOW_IT_WORKS.md): the system map, the agents table (what is a model, what is code) and the FAQ |
 | "Why these weights?" | [`SCORING.md`](SCORING.md#the-five-investor-objectives-presets): five investor objectives, each written down so it can be argued with |
+| "How do you debug a wrong answer?" | [`TRACING.md`](TRACING.md): the trace of one question, step by step, and how a "No" vote reaches the review list |
 | "Can I try to break it?" | [`REPLAY_SANDBOX.md`](REPLAY_SANDBOX.md#try-it-three-commands-no-key-about-a-minute): three commands, and how to break it on purpose |
-| "What has gone wrong so far?" | [`INCIDENTS.md`](INCIDENTS.md): 15 incidents, 6 of them S1, each with its fix and the guard it left |
+| "What has gone wrong so far?" | [`INCIDENTS.md`](INCIDENTS.md): 16 incidents, 6 of them S1, each with its fix and the guard it left |
 | "How would you run this in production?" | [`RUNBOOK.md`](RUNBOOK.md): deploy, rollback, logs, and the steps when a live answer looks wrong |
 
 ## If something goes wrong live

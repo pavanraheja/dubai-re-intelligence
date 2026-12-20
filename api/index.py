@@ -16,6 +16,7 @@ sys.path.insert(0, ROOT)
 from flask import Flask, jsonify, request, Response  # noqa: E402
 from ask.agent import ask  # noqa: E402
 from ask import tools  # noqa: E402
+from ask.tracing import clean_id, trace  # noqa: E402
 
 app = Flask(__name__)
 EVAL_SUMMARY = os.path.join(ROOT, "evals", "summary.json")
@@ -37,13 +38,27 @@ def api_ask():
     q = (request.args.get("q") or "").strip()[:300]
     if not q:
         return jsonify({"error": "empty question"}), 400
-    a = ask(q, planner="rules")
-    # One structured line per question for insights/review.py. The question and what the
-    # tool did with it — no IP, no headers, nothing that identifies the visitor.
-    print(json.dumps({"event": "ask", "q": q, "tools": [n for n, _, _ in a["results"]],
-                      "refused": [r.split(" — ")[0] for r in a["scope_refusals"]],
-                      "confidence": [e.confidence for _, _, e in a["results"]]}), flush=True)
-    return Response(json.dumps(as_json(a), default=str), mimetype="application/json")
+    # One structured line per question for insights/review.py: the question and what each step
+    # did with it (ask/tracing.py). No IP, no headers, nothing that identifies the visitor.
+    with trace("ask", request.headers.get("X-Session-Id")) as t:
+        t["q"] = q
+        a = ask(q, planner="rules")
+        t.update(tools=[n for n, _, _ in a["results"]],
+                 refused=[r.split(" — ")[0] for r in a["scope_refusals"]],
+                 confidence=[e.confidence for _, _, e in a["results"]])
+    return Response(json.dumps({**as_json(a), "trace": t["trace"]}, default=str), mimetype="application/json")
+
+
+@app.post("/api/feedback")
+def api_feedback():
+    """"Did this answer your question?" → one line pointing at the trace it is about."""
+    body = request.get_json(silent=True)
+    body = body if isinstance(body, dict) else {}
+    tid, helpful = clean_id(body.get("trace")), body.get("helpful")
+    if not tid or not isinstance(helpful, bool):
+        return jsonify({"error": "needs a trace and helpful: true or false"}), 400
+    print(json.dumps({"event": "feedback", "trace": tid, "helpful": helpful}), flush=True)
+    return jsonify({"ok": True})
 
 
 def _clean(o):
@@ -87,12 +102,13 @@ def api_converse():
     msg = str(body.get("message", ""))[:500]
     if not msg.strip():
         return jsonify({"error": "empty message"}), 400
-    state, brief = converse(msg, body.get("state") or {}, body.get("previous"))
-    # same logging rule as /api/ask: the words and what the tool did, nothing identifying
-    print(json.dumps({"event": "converse", "q": msg, "frame": state.get("frame"),
-                      "priorities": state.get("priorities"), "status": brief.get("status"),
-                      "leader": (brief.get("leader") or {}).get("project"), "writer": brief.get("writer")}), flush=True)
-    return Response(json.dumps(_clean({"state": state, "brief": brief})), mimetype="application/json")
+    # same logging rule as /api/ask: the words and what each step did, nothing identifying
+    with trace("converse", request.headers.get("X-Session-Id")) as t:
+        t["q"] = msg
+        state, brief = converse(msg, body.get("state") or {}, body.get("previous"))
+        t.update(frame=state.get("frame"), priorities=state.get("priorities"), status=brief.get("status"),
+                 leader=(brief.get("leader") or {}).get("project"), writer=brief.get("writer"))
+    return Response(json.dumps(_clean({"state": state, "brief": brief, "trace": t["trace"]})), mimetype="application/json")
 
 
 @app.get("/decide")

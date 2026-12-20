@@ -10,6 +10,7 @@ held to the same check, falling back to the template when it fails.
 import functools, json, os, re
 from decide.engine import run, load, PRESETS, CRITERIA
 from ask import evidence
+from ask.tracing import step
 
 DEFAULT_BUDGET = [1_000_000, 2_500_000]
 PRIORITY_WORDS = {
@@ -277,11 +278,16 @@ def _named(message, opts, r, frame):
 
 
 def brief(message, state, previous=None):
-    st, intent, notes = parse(message, state)
+    with step("read") as s:
+        st, intent, notes = parse(message, state)
+        s.update(intent=intent, frame=st["frame"], objective=st["priorities"], notes=len(notes))
     f = st["frame"]
     w = weights_for(st["priorities"])
-    r = run(weights=w, budget=tuple(f["budget"]), stage=f["stage"], include_expo=f["include_expo"])
-    opts = r["options"]
+    with step("rank") as s:
+        r = run(weights=w, budget=tuple(f["budget"]), stage=f["stage"], include_expo=f["include_expo"])
+        opts = r["options"]
+        s.update(ranked=len(opts), leader=opts[0]["project"] if opts else None,
+                 first_in=opts[0]["p_first"] if opts else None)
     b = {"frame": {"budget": [m(f["budget"][0]), m(f["budget"][1])], "stage": f["stage"],
                    "include_expo": f["include_expo"],
                    "priorities": [PRIORITY_LABEL[p] for p in (st["priorities"] or ["demand"])],
@@ -486,7 +492,8 @@ def llm_reply(b):
 
 def converse(message, state=None, previous=None):
     st, b, _ = brief(message, state or {}, previous)
-    text = llm_reply(b)
-    b["writer"] = "claude" if text else "template"
-    b["reply"] = text or template_reply(b)
+    with step("write") as s:
+        text = llm_reply(b)
+        b["writer"] = s["writer"] = "claude" if text else "template"
+        b["reply"] = text or template_reply(b)
     return st, b

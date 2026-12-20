@@ -70,6 +70,8 @@ It learns through people, on purpose. It never edits a rule, threshold or label 
 
 **First live catch, 28 Sep:** "how many studios sold in creek harbour recently" was routed to the latest-deals list because of the word "recently". The loop proposed it as an eval candidate with the suggested label `notable_transactions`, which was the bug itself. Auto-accepting that label would have written the mistake into the test set as correct. A person corrected it to a bedroom breakdown; the fix now also says "no studio sales recorded, the answer is zero" instead of listing other segments. That is why the human gate exists.
 
+Since 20 Dec 2026 each answer also asks "Did this answer your question?". Every log line is a [trace](docs/TRACING.md) of the steps behind the answer, and turns are grouped by a random ID for the page visit. That ID is never stored in the browser.
+
 Privacy: no IP or identifying data is logged, and visitors' questions are never committed to the public repo.
 
 ## What was deliberately cut
@@ -91,6 +93,7 @@ Privacy: no IP or identifying data is logged, and visitors' questions are never 
 ## Decision log
 | Date | Decision | Basis |
 |---|---|---|
+| 20 Dec 2026 | Trace every step, ask for a yes/no on each answer, group turns by a random page-visit ID, and check in code that a conversation kept its frame. Phoenix itself not adopted | The loop was mixing up visitors who were on at the same time (incident 16). Phoenix is strongest on model calls, and the live site makes none; revisit if the Claude planner or writer is switched on |
 | 11 Dec 2026 | Presets become five investor objectives, each with resale evidence, an objective in plain words and what to watch; one definition shared by the conversation and the evidence view | "Sell later" was weighted one way in the conversation and could not be chosen in the evidence view (incident 15). An investor starts from an objective, not from weights |
 | 10 Dec 2026 | Workbench reads a single amount as a budget ("2 mil", "I have 6 million", "AED 2,000,000"), says how it read it, and says so when it could not read one; liquidity criteria counted on in-budget sales; "compare both" is never narrowed to one community | Live session: after a 4–5M question, "2 mil", "2 mil price" and "4 mil budget" were silently ignored, so Hayat stayed on screen whatever the budget. Checking the engine then showed demand was counted across a project's whole price range. Real-user set 9/9 → 11/11; 45 tests |
 | 10 Dec 2026 (later) | Workbench answers every project or developer the person names (rank, or why it is not in the frame: "10 of Expo City's 936 sales are in your budget"); "I need to sell in N years" answered first from resale evidence, then the demand ranking as a proxy; "why Hayat" is a project question, not a causal refusal; "up to AED 2M" instead of "AED 0M to 2M". Ask page: a volume question leads with monthly sales counts and flags the partly covered last month. Learning loop now replays workbench conversations and flags a budget that did not take effect | Same live session: "hayat and expo" showed no Expo, the sell-in-3-years chip gave a demand answer that did not address selling, and "Sales volume by month" led with price. Loop replay of 23 live workbench turns: 4 budgets silently ignored then, all 4 move the budget now. Real-user set 12/12; 54 tests |

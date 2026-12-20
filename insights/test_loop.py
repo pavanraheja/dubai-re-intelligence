@@ -195,6 +195,13 @@ def test_typed_text_stays_inert_in_the_report():
     assert review.said("a | b\n## New `rm -rf` <img src=x>") == "`a \\| b ## New 'rm -rf' <img src=x>`"
 
 
+def test_typed_text_cannot_send_control_codes_to_the_terminal():
+    from ask.tracing import show
+    q = "hi\x1b]0;x\x07\x9b2J"
+    for text in (review.said(q), show({"event": "ask", "q": q, "ms": 1, "steps": [{"step": "read", "ms": 1, "q": q}]})):
+        assert not re.search(r"[\x00-\x09\x0b-\x1f\x7f-\x9f]", text)
+
+
 def test_a_question_that_crashes_does_not_stop_the_review():
     import decide.converse as c
     real = c.converse

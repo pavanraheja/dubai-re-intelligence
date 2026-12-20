@@ -322,7 +322,8 @@ def when(ts):
 
 def said(q):
     """Visitor text for the report: one line of inert code, so it can't add rows, links or HTML."""
-    return "`" + " ".join(q.split()).replace("`", "'").replace("|", "\\|") + "`"
+    q = "".join(c for c in " ".join(q.split()) if c.isprintable())     # no terminal control codes
+    return "`" + q.replace("`", "'").replace("|", "\\|") + "`"
 
 
 def feedback_section(rows, turns):

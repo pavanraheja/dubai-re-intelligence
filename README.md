@@ -20,7 +20,7 @@ Built by Pavan Raheja around the allocation question he worked on at Dash Capita
 | **Answers** | Seven pandas tools: one-community snapshot, compare communities, monthly price and volume trend (one community, or both side by side, never pooled), breakdown (bedrooms, property type, off-plan vs ready, project), notable deals (latest or largest), data coverage |
 | **Refuses** | Forward-looking, causal, advice, out-of-scope, supply/absorption, and areas outside the extract |
 | **Measured** | 138 labelled questions in five sets, 12 of them typed on the live site. **First contact on 40 independently written questions: 34/40 (85%). On 30 everyday questions: 18/30 (60%)**, with no wrong refusals but 12 wrong views. After fixes all sets pass (tuned) · 0 missed refusals |
-| **Tests** | 16 unit tests on refusal and evidence behaviour · 15 on the decision engine · 26 on the conversation layer · 21 on tracing, feedback and the learning loop |
+| **Tests** | 16 unit tests on refusal and evidence behaviour · 15 on the decision engine · 26 on the conversation layer · 22 on tracing, feedback and the learning loop |
 
 ## Architecture
 
@@ -72,7 +72,7 @@ python pipeline/fetch_dld.py        # re-pull the real data (1 Jan this year →
 python pipeline/fetch_dubai_south.py  # project-level Dubai South extract for the workbench
 python decide/test_decide.py        # 15 tests: every objective uses resale evidence, thin projects never ranked, liquidity counted inside the budget, price range shown, stress, gaps
 python decide/test_converse.py      # 26 tests: same objectives as the evidence view, understands budgets (ranges and single amounts) and priorities, says when it cannot read one; never writes a number the engine didn't produce
-python insights/test_loop.py        # 21 tests: every step traced, two visitors never mixed, votes joined to answers, conversations keep their frame, hostile input stays inert
+python insights/test_loop.py        # 22 tests: every step traced, two visitors never mixed, votes joined to answers, conversations keep their frame, hostile input stays inert
 python ask/tracing.py "price trend in both"   # show what happened inside one answer
 python insights/review.py           # read live logs → rephrase chains, refusal demand, eval candidates
 ```

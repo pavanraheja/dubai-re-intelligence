@@ -62,7 +62,7 @@ def trace(event, sid=None, out=print):
 
 def show(line):
     """A trace as readable text."""
-    out = [f"{line['event']}: \"{line.get('q', '')}\" · {line['ms']} ms"]
+    out = [f"{line['event']}: {json.dumps(line.get('q', ''))} · {line['ms']} ms"]
     for i, s in enumerate(line["steps"]):
         rest = "  ".join(f"{k}={json.dumps(v, default=str)}" for k, v in s.items() if k not in ("step", "ms"))
         out.append(f"{'└─' if i == len(line['steps']) - 1 else '├─'} {s['step']:<13}{s['ms']:>7} ms  {rest}")

@@ -178,7 +178,7 @@ repo. [`AGENTS.md`](../AGENTS.md) is where an agent starts.
 |---|---|---|
 | **Refusal gate** | Questions the data can't support | `ask/evidence.py` |
 | **Evals**: 138 labelled questions in five sets | Wrong routing; missed refusals (must be 0) | [`evals/README.md`](../evals/README.md) |
-| **Unit tests**: 78 (ask 16, engine 15, conversation 26, tracing and loop 21) | Specific behaviours: never pool, never pick, every reply number comes from the engine, budgets always read | `ask/test_ask.py`, `decide/test_*.py`, `insights/test_loop.py` |
+| **Unit tests**: 79 (ask 16, engine 15, conversation 26, tracing and loop 22) | Specific behaviours: never pool, never pick, every reply number comes from the engine, budgets always read | `ask/test_ask.py`, `decide/test_*.py`, `insights/test_loop.py` |
 | **Traces and votes** | Which step went wrong, and which answers people said didn't help | [`TRACING.md`](TRACING.md) |
 | **Learning loop** | What tests miss: rephrase chains, presentation misses, budgets that silently didn't apply, conversations that forgot something | [`REPLAY_SANDBOX.md`](REPLAY_SANDBOX.md) |
 | **Human gate** | The loop writing a bug into the test set | Every eval label is approved by a person |

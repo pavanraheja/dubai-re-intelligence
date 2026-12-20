@@ -75,7 +75,7 @@ neither can be used to slip something else into the log. The questions people ty
    first, read by what the tool did: an answer is a miss to look at; a refusal is either demand for
    data we lack, or a refusal that should explain itself better.
 2. **Sessions.** Turns are grouped by `sid`. Before 20 Dec 2026 they were grouped by time, which
-   replayed one visitor's question with a stranger's budget ([incident 16](INCIDENTS.md)).
+   could replay one visitor's question with another's budget ([incident 16](INCIDENTS.md)).
 3. **Lost context** (section 6). If the budget, stage, Expo choice or objective moved and the
    message never mentioned it, the turn is flagged.
 4. **Failures and slow steps** (section 7).

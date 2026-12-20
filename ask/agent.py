@@ -12,6 +12,7 @@ be wrong about intent, never about evidence.
 import os
 import re
 from . import tools, evidence as ev
+from .tracing import step
 
 AREAS = {"emaar south": "EMAAR SOUTH", "emaar": "EMAAR SOUTH", "south": "EMAAR SOUTH",
          "creek harbour": "DUBAI CREEK HARBOUR", "creek": "DUBAI CREEK HARBOUR",
@@ -144,22 +145,28 @@ VOLUME = re.compile(r"\b(volume|how many (sales|deals|transactions)|number of (s
 def ask(question, planner="auto"):
     """Answer a question, or refuse it. Always returns evidence."""
     question = normalise(question)
-    refusals = ev.scope_refusals(question)
+    with step("refusal_gate") as s:
+        refusals = ev.scope_refusals(question)
+        s["refused"] = [r.split(" — ")[0] for r in refusals]
 
     plan = None
-    if planner in ("auto", "llm"):
-        plan = plan_llm(question)
-    used_llm = plan is not None
-    if plan is None:
-        plan = plan_rules(question)
+    with step("planner") as s:
+        if planner in ("auto", "llm"):
+            plan = plan_llm(question)
+        used_llm = plan is not None
+        if plan is None:
+            plan = plan_rules(question)
+        s.update(planner="llm" if used_llm else "rules", chose=[name for name, _ in plan])
 
     results = []
     for name, kwargs in plan:
         fn = tools.TOOLS[name]
-        try:
-            data, e = fn(**kwargs)
-        except TypeError:
-            data, e = fn()
+        with step("tool", tool=name, args=kwargs) as s:
+            try:
+                data, e = fn(**kwargs)
+            except TypeError:
+                data, e = fn()
+            s.update(rows=e.rows, confidence=e.confidence)
         # Asked about a segment with zero sales? Say "none" instead of listing the others.
         if name == "segment_breakdown" and data.get("by") == "rooms":
             asked = {"studio": "Studio"} if re.search(r"\bstudios?\b", question.lower()) else {}

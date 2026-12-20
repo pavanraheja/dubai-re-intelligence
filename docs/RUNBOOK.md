@@ -22,6 +22,7 @@ python evals/run_eval.py          # 138 questions · missed refusals 0
 python ask/test_ask.py
 python decide/test_decide.py
 python decide/test_converse.py
+python insights/test_loop.py
 ```
 
 If a real question prompted the change, add it to `evals/` first. A person approves the label.
@@ -70,7 +71,7 @@ line. Visitors' text stays out of git: only `insights/data/` (ignored) holds it.
 python insights/review.py --file logs.jsonl      # or no flag: pulls the last 24h live
 ```
 
-Read `insights/reports/<date>.md`: rephrase chains first, then the workbench replay (section 6),
+Read `insights/reports/<date>.md`: "No" votes first (section 0), then rephrase chains, then the workbench replay (section 6),
 then eval candidates. Full steps: [`skills/review-learning-loop`](../skills/review-learning-loop/SKILL.md).
 
 ## Refresh the data

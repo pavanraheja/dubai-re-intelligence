@@ -10,6 +10,7 @@ held to the same check, falling back to the template when it fails.
 import functools, json, os, re
 from decide.engine import run, load, PRESETS, CRITERIA
 from ask import evidence
+from ask.tracing import step
 
 DEFAULT_BUDGET = [1_000_000, 2_500_000]
 PRIORITY_WORDS = {
@@ -49,6 +50,42 @@ def band(lo, hi):   # "up to AED 2M", not "AED 0M to 2M"
 
 def num(v):
     return f"{v:,.0f}" if abs(v) >= 100 else f"{v:g}"
+
+
+# ── what the browser sends back ──────────────────────────────────────────
+# The page holds the conversation state and posts it with every message, so anyone can post
+# anything here. Only known values get through: nothing else is used, returned or logged.
+MAX_BUDGET = 1_000_000_000
+
+
+def valid_frame(f):
+    return (isinstance(f, dict) and set(f) == {"budget", "stage", "include_expo"}
+            and f["stage"] in ("all", "offplan", "ready") and isinstance(f["include_expo"], bool)
+            and isinstance(f["budget"], list) and len(f["budget"]) == 2
+            and all(type(x) in (int, float) and 0 <= x <= MAX_BUDGET for x in f["budget"])
+            and f["budget"][0] <= f["budget"][1])
+
+
+def clean_state(state):
+    state = state if isinstance(state, dict) else {}
+    st = {}
+    if valid_frame(state.get("frame")):
+        st["frame"] = state["frame"]
+    ps = state.get("priorities")
+    st["priorities"] = [p for p in PRIORITY_WORDS if p in ps] if isinstance(ps, list) else []
+    if type(state.get("horizon_years")) is int and 0 < state["horizon_years"] <= 100:
+        st["horizon_years"] = state["horizon_years"]
+    return st
+
+
+def clean_previous(p):
+    """What led last turn, for "still leads / changed". Compared and shown back, never logged."""
+    f = p.get("frame") if isinstance(p, dict) else None
+    ok = (isinstance(f, dict) and {"budget", "stage", "include_expo", "priorities"} <= set(f)
+          and isinstance(f["budget"], list) and len(f["budget"]) == 2 and isinstance(f["priorities"], list)
+          and isinstance(p.get("leader"), str) and p["leader"].lower() in _project_tokens()[0]
+          and (p.get("holds") is None or re.fullmatch(r"[\d.]{1,5}%", str(p["holds"]))))
+    return p if ok else None
 
 
 # ── understanding ────────────────────────────────────────────────────────
@@ -129,11 +166,11 @@ def parse(message, state):
         return {"frame": {"budget": DEFAULT_BUDGET, "stage": "all", "include_expo": True}, "priorities": []}, "reset", []
     b, how = _parse_budget(q)
     st.pop("budget_read", None)
-    if b:
+    if b and max(b) <= MAX_BUDGET:
         st["frame"]["budget"] = sorted(b)
         if how in ("single", "around"):
             st["budget_read"] = how
-    elif _unread_number(q):
+    elif b or _unread_number(q):
         lo, hi = st["frame"]["budget"]
         notes.append(f"I did not read a budget in that, so the frame stays at {band(m(lo), m(hi))}. "
                      "Give it with a unit, for example a range in million")
@@ -167,7 +204,7 @@ def parse(message, state):
         if r.startswith(("forward-looking", "causal")) or "out of scope" in r or r.startswith("supply"):
             notes.append(r)
     h = re.search(r"\b(\d+)\s*(?:years?|yrs?)\b", q)
-    if h:
+    if h and 0 < int(h.group(1)) <= 100:
         st["horizon_years"] = int(h.group(1))
     if re.search(r"\b(yield|rent)", q):
         notes.append("rental yield is not in sales records; it stays on the verify list")
@@ -277,11 +314,16 @@ def _named(message, opts, r, frame):
 
 
 def brief(message, state, previous=None):
-    st, intent, notes = parse(message, state)
+    with step("read") as s:
+        st, intent, notes = parse(message, state)
+        s.update(intent=intent, frame=st["frame"], objective=st["priorities"], notes=len(notes))
     f = st["frame"]
     w = weights_for(st["priorities"])
-    r = run(weights=w, budget=tuple(f["budget"]), stage=f["stage"], include_expo=f["include_expo"])
-    opts = r["options"]
+    with step("rank") as s:
+        r = run(weights=w, budget=tuple(f["budget"]), stage=f["stage"], include_expo=f["include_expo"])
+        opts = r["options"]
+        s.update(ranked=len(opts), leader=opts[0]["project"] if opts else None,
+                 first_in=opts[0]["p_first"] if opts else None)
     b = {"frame": {"budget": [m(f["budget"][0]), m(f["budget"][1])], "stage": f["stage"],
                    "include_expo": f["include_expo"],
                    "priorities": [PRIORITY_LABEL[p] for p in (st["priorities"] or ["demand"])],
@@ -485,8 +527,9 @@ def llm_reply(b):
 
 
 def converse(message, state=None, previous=None):
-    st, b, _ = brief(message, state or {}, previous)
-    text = llm_reply(b)
-    b["writer"] = "claude" if text else "template"
-    b["reply"] = text or template_reply(b)
+    st, b, _ = brief(message, clean_state(state), clean_previous(previous))
+    with step("write") as s:
+        text = llm_reply(b)
+        b["writer"] = s["writer"] = "claude" if text else "template"
+        b["reply"] = text or template_reply(b)
     return st, b

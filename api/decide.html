@@ -68,6 +68,8 @@ label{font-size:12px;color:var(--muted);display:grid;gap:4px;margin-top:8px}
 select,input.t{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
 .writer{font-size:11.5px;color:var(--muted);margin-top:12px}
 .empty{color:var(--muted)}
+.fb{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px;color:var(--muted)}
+.fb button{font:inherit;padding:3px 12px;min-height:28px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 </style>
 </head>
 <body>
@@ -98,6 +100,22 @@ select,input.t{font:inherit;padding:7px 9px;border:1px solid var(--line);border-
 <script>
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+// A random ID for this page visit, kept in memory only: no cookie, nothing about you. It lets
+// the review loop tell two visitors apart. Reload the page and it is a new one.
+const SID = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, "0")).join("");
+function feedback(trace) {
+  const d = document.createElement("div");
+  d.className = "fb";
+  d.innerHTML = `<span role="status">Did this answer your question?</span><button type="button">Yes</button><button type="button">No</button>`;
+  d.querySelectorAll("button").forEach((b, i) => b.addEventListener("click", async () => {
+    d.querySelectorAll("button").forEach(x => x.disabled = true);
+    const ok = await fetch("/api/feedback", {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({trace, helpful: i === 0})}).then(r => r.ok, () => false);
+    if (!ok) { d.firstChild.textContent = "That didn't save. Try again?"; d.querySelectorAll("button").forEach(x => x.disabled = false); return; }
+    d.innerHTML = `<span role="status">${i === 0 ? "Thanks." : "Thanks. Marked for review."}</span>`;
+  }));
+  return d;
+}
 let state = {}, previous = null, last = null, busy = false;
 const STARTERS = ["I have 1–2M, which projects?", "4–5M, I need to be able to sell in 3 years, leave Expo out",
                   "Under 2M, best entry value", "2–3M, I want lower risk", "What can't this data tell me?"];
@@ -131,11 +149,14 @@ async function send(text) {
   busy = true; bubble("me", text); $("#q").value = "";
   const pending = bubble("wb", "Working through the evidence…");
   try {
-    const r = await (await fetch("/api/converse", {method: "POST", headers: {"Content-Type": "application/json"},
+    const r = await (await fetch("/api/converse", {method: "POST", headers: {"Content-Type": "application/json", "X-Session-Id": SID},
       body: JSON.stringify({message: text, state, previous})})).json();
     if (r.error) { pending.lastChild.textContent = r.error; return; }
     state = r.state; const b = r.brief; last = b;
     pending.lastChild.textContent = b.reply;
+    document.querySelectorAll("#thread .fb").forEach(x => x.remove());   // only the latest answer asks
+    pending.after(feedback(r.trace));
+    $("#thread").scrollTop = $("#thread").scrollHeight;
     if (b.leader) previous = {leader: b.leader.project, holds: b.holds, frame: b.frame};
     render(b); chips(b.suggestions || STARTERS);
   } catch (e) { pending.lastChild.textContent = "Couldn't reach the workbench. Try again in a moment."; }

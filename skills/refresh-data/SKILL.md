@@ -14,7 +14,7 @@ description: Refresh the Dubai Land Department registry extract and check that a
 3. **Know the source limit.** The public endpoint serves the current calendar
    year only. Year-on-year questions are refused downstream, not guessed.
 4. **Rerun everything:** `python evals/run_eval.py`, `python ask/test_ask.py`,
-   `python decide/test_decide.py`, `python decide/test_converse.py`.
+   `python decide/test_decide.py`, `python decide/test_converse.py`, `python insights/test_loop.py`.
 5. **Explain any changed answer** in the commit message: new data, not a new rule.
 
 ## Before calling it finished

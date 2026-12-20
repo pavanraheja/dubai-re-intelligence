@@ -46,7 +46,7 @@ Solid = built, dashed = roadmap. Numbers only come from pandas. Two gates: the *
 | How it's tested as a replay loop (the sandbox) | [`docs/REPLAY_SANDBOX.md`](docs/REPLAY_SANDBOX.md): three commands to try it |
 | How the workbench scores projects, with a worked example | [`docs/SCORING.md`](docs/SCORING.md) |
 | What happened inside one answer, step by step | [`docs/TRACING.md`](docs/TRACING.md) |
-| Every incident, its fix and the guard it left | [`docs/INCIDENTS.md`](docs/INCIDENTS.md): 17 so far, with severity and how each was found |
+| Every incident, its fix and its guard | [`docs/INCIDENTS.md`](docs/INCIDENTS.md): 17 so far, with severity and how each was found |
 | Deploy, roll back, logs, what to do when an answer looks wrong | [`docs/RUNBOOK.md`](docs/RUNBOOK.md) |
 | **Question agent** (picks 1 of 7 tools) | [`ask/agent.py`](ask/agent.py), entry point [`ask.py`](ask.py) |
 | The tools that compute every number | [`ask/tools.py`](ask/tools.py) |

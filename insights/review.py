@@ -5,10 +5,13 @@ them, and turn it into roadmap evidence and proposed eval questions.
 
     python insights/review.py                 # pull recent production logs from Vercel
     python insights/review.py --file logs.jsonl
+    python insights/review.py --collect       # save new log lines only; a scheduler runs this every 20 minutes
+    python insights/review.py --brief         # the morning message: counts, trace IDs, one next step
 
 What it does, in order:
-  1. Archive every question it sees (insights/data/questions.jsonl). Vercel keeps
-     logs for a short time only; the archive is what makes this cumulative.
+  1. Archive every question it sees (insights/data/questions.jsonl). Vercel's
+     free plan keeps logs for one hour, so --collect has to run more often than that;
+     the archive is what makes this cumulative.
   2. Replay each question against the CURRENT code, so the report shows what a
      visitor saw then and what they would see now.
   3. Flag rephrase chains: a typed question followed within 2 minutes by another
@@ -38,6 +41,8 @@ DATA = os.path.join(ROOT, "insights", "data")
 ARCHIVE = os.path.join(DATA, "questions.jsonl")
 TURNS = os.path.join(DATA, "workbench.jsonl")
 FEEDBACK = os.path.join(DATA, "feedback.jsonl")
+PULLS = os.path.join(DATA, "pulls.jsonl")
+RETENTION_MIN = 60        # Vercel's free plan keeps production logs for one hour (measured 20 Dec 2026)
 REPORTS = os.path.join(ROOT, "insights", "reports")
 EVAL_FILES = [os.path.join(ROOT, "evals", f) for f in
               ("questions_v1.jsonl", "questions_independent_v1.jsonl", "questions_everyday_v1.jsonl")]
@@ -63,6 +68,8 @@ def pull_vercel(since):
     out = subprocess.run(["vercel", "logs", "--environment", "production", "--since", since,
                           "--no-branch", "--json", "-n", "1000"],
                          cwd=ROOT, capture_output=True, text=True, timeout=180)
+    if out.returncode:                 # say so: an empty report would read as "nobody visited"
+        sys.exit(f"Could not read the production logs: {out.stderr.strip()[-300:]}")
     return out.stdout.splitlines()
 
 
@@ -369,6 +376,54 @@ def health_section(rows, turns):
     return out
 
 
+def unwatched_minutes(pulls, start, end):
+    """Minutes in the window that no pull covered. Logs last an hour, so anything older than that
+    when the next pull ran is gone: the brief says so instead of implying nobody visited."""
+    covered, gap = start, 0
+    for p in sorted(p for p in pulls if start < p <= end + RETENTION_MIN * 60000):
+        gap += max(0, min(p - RETENTION_MIN * 60000, end) - covered)
+        covered = max(covered, min(p, end))
+    return round((gap + end - covered) / 60000)
+
+
+def brief(rows, turns, wb, chains, pulls, now, hours=24):
+    """The morning message: what happened, what went wrong, one suggested next step. Empty when
+    nobody visited. It leaves the machine, so it holds counts and trace IDs, never visitors' words."""
+    start = now - hours * 3_600_000
+    new = [r for r in [*rows, *turns] if r["ts"] >= start]
+    missed = unwatched_minutes(pulls, start, now)
+    if not new:                        # silence must mean "nobody came", not "nobody was looking"
+        return (f"Dubai Intelligence: no visits seen, but nothing was watching for {missed / 60:.0f} of the last "
+                f"{hours}h. Check the collect job.") if missed >= hours * 30 else ""
+    ids = lambda rs: ", ".join(r.get("trace") or "no trace" for r in rs[:3]) + (" …" if len(rs) > 3 else "")
+    asked, said_ = [r for r in rows if r["ts"] >= start], [r for r in turns if r["ts"] >= start]
+    at = {(r["ts"], r["q"]): r for r in said_}
+    found = [  # worst first; the first one that applies becomes the next step
+        ("failed", [r for r in new if r.get("error")], "fix the failure first"),
+        ("marked No", [r for r in new if r.get("helpful") is False], "see what those answers showed"),
+        ("ignored a budget or lost context", [at[t["ts"], t["q"]] for t in wb if (t["ts"], t["q"]) in at
+                                              and (t["ignored_then"] or t["lost_then"])], "replay that conversation"),
+        ("rephrased", [c[0] for c in chains if c[0]["ts"] >= start], "check what the first answer showed"),
+    ]
+    found = [f for f in found if f[1]]
+    count = lambda n, word: f"{n} {word}{'' if n == 1 else 's'}"
+    visits = len(split_sessions(sorted(new, key=lambda r: r["ts"])))
+    out = [f"Dubai Intelligence, last {hours}h: {count(len(asked), 'question')}, "
+           f"{count(len(said_), 'workbench turn')}, {count(visits, 'visit')}."]
+    out += [f"- {len(rs)} {name}: {ids(rs)}" for name, rs, _ in found]
+    refused = Counter(k for r in asked if r.get("then") for k in r["then"]["refused"])
+    if refused:
+        out.append("- Refused: " + ", ".join(f"{k} ×{v}" for k, v in refused.most_common(3)))
+    if missed >= 30:
+        out.append(f"- Not watched for {missed / 60:.1f}h: any visits then are not counted.")
+    if found:
+        first = next((r["trace"] for r in found[0][1] if r.get("trace")), None)
+        out.append(f"Next: {found[0][2]}." + (f"\npython insights/review.py --trace {first}" if first else ""))
+    else:
+        out.append("Nothing needs you.")
+    return "\n".join(out)
+
+
 def report(rows, added, sessions, chains, demand, candidates, fallbacks, wb=(), turns=()):
     typed = [r for r in rows if r["typed"]]
     out = [f"# Question log review — {dt.date.today():%d %b %Y}", "",
@@ -446,6 +501,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--file", help="Vercel logs as JSON lines, instead of pulling live")
     ap.add_argument("--since", default="24h")
+    ap.add_argument("--collect", action="store_true", help="save new log lines to the archive and stop; run often")
+    ap.add_argument("--brief", action="store_true", help="print the morning message instead of the summary")
     ap.add_argument("--trace", help="print one archived answer step by step, by its trace ID, and stop")
     ap.add_argument("--out", help="report path (default insights/reports/<date>.md)")
     args = ap.parse_args()
@@ -462,6 +519,12 @@ def main():
     rows, added = archive(parse(lines))
     turns, _ = archive(parse_workbench(lines), TURNS)
     votes, _ = archive(parse_feedback(lines), FEEDBACK, "trace")
+    now = int(dt.datetime.now().timestamp() * 1000)
+    if not args.file:
+        with open(PULLS, "a") as f:
+            f.write(f"{now}\n")
+    if args.collect:
+        return
     attach_feedback(rows, votes)
     attach_feedback(turns, votes)
     sessions, chains, demand, candidates, fallbacks = analyse(rows)
@@ -475,6 +538,10 @@ def main():
             f.write(json.dumps({"q": r["q"], "suggested": ("refuse:" + r["now"]["refused"][0])
                                 if r["now"]["refused"] else "answer:" + r["now"]["tools"][0],
                                 "status": "needs human label"}) + "\n")
+    if args.brief:
+        pulls = [int(l) for l in open(PULLS)] if os.path.exists(PULLS) else []
+        print(brief(rows, turns, wb, chains, pulls, now), end="")
+        return
     print(f"{len(rows)} questions · {len(chains)} rephrase chain(s) · {len(candidates)} candidate(s) · "
           f"{len(wb)} workbench turns, {sum(t['ignored_then'] for t in wb)} silently ignored then, "
           f"{sum(bool(t['lost_then']) for t in wb)} lost context · "

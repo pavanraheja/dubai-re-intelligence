@@ -58,21 +58,37 @@ Then revert the commit on a branch and open a PR, so main matches what is live.
 ## Logs
 
 ```bash
-vercel logs --project dubai-re-intelligence --no-branch --environment production --since 7d -n 500 -j > logs.jsonl
+vercel logs --project dubai-re-intelligence --no-branch --environment production --since 1h -n 500 -j > logs.jsonl
 ```
 
-The CLI returns only recent records (about 50 at a time), so export after each session you want
-to keep. Each question is an `"event": "ask"` line and each workbench turn a `"event": "converse"`
+**Logs last one hour** on Vercel's free plan, whatever `--since` says (measured 20 Dec 2026). The collector
+below saves them before they go. Each question is an `"event": "ask"` line and each workbench turn a `"event": "converse"`
 line. Visitors' text stays out of git: only `insights/data/` (ignored) holds it.
 
 ## Run the learning loop
 
 ```bash
-python insights/review.py --file logs.jsonl      # or no flag: pulls the last 24h live
+python insights/review.py --file logs.jsonl      # or no flag: pulls the last hour live, plus everything archived
 ```
 
 Read `insights/reports/<date>.md`: "No" votes first (section 0), then rephrase chains, then the workbench replay (section 6),
 then eval candidates. Full steps: [`skills/review-learning-loop`](../skills/review-learning-loop/SKILL.md).
+
+## The morning brief
+
+![Every 20 minutes the collector saves the logs; each morning the loop replays them and sends a short message with trace IDs and one next step; a person decides](morning_brief.svg)
+
+Two commands do it. Any scheduler can run them (cron shown; the owner's runs on a Mac with launchd):
+
+```bash
+*/20 * * * *  cd <repo> && python insights/review.py --collect    # save the logs before they expire
+30 8 * * *    cd <repo> && python insights/review.py --brief      # print the message; pipe it to any chat
+```
+
+- **It says nothing when nobody visited**, and says so when *it* was not watching: "Not watched for 6.0h".
+  A machine that sleeps for more than an hour loses that time. An always-on host would close the gap.
+- **It carries no visitor's words**, only counts, refusal types and trace IDs, because the message leaves the machine.
+- **It changes nothing.** Look up an ID with `python insights/review.py --trace <id>`, then decide.
 
 ## Refresh the data
 

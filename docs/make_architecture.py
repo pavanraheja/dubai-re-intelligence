@@ -120,9 +120,9 @@ def diagram(theme):
 
     # ── lane 3: learn (right to left) ──
     y = 405
-    box(c[5], y, "Vercel logs", "kept briefly")
-    box(c[4], y, "review.py", "archive · replay")
-    box(c[3], y, "report", "rephrases · refusals")
+    box(c[5], y, "Vercel logs", "kept for 1 hour")
+    box(c[4], y, "review.py", "saves every 20 min")
+    box(c[3], y, "report", "+ morning brief")
     box(c[2], y, "HUMAN GATE", "confirm / correct labels", accent=True)
     box(c[1], y, "evals/", f"{N_EVAL} Qs · {N_TESTS} tests")
     box(c[0], y, "deploy", "must pass evals")
@@ -152,7 +152,7 @@ def diagram(theme):
     # ── lane 4: roadmap (dashed = not built) ──
     nxt = [("nightly DLD pull", "fresh data, auto"), ("historic archive", "makes YoY answerable"),
            ("supply source", "completions, unsold"), ("LLM planner", "benchmark, ~$0.11/100 Qs"),
-           ("loop on a schedule", "weekly roadmap report")]
+           ("figure checks", "independent recalculation")]
     for i, (t, s) in enumerate(nxt):
         box(52 + i * 202, 668, t, s, w=184, h=48, dashed=True)
     add(f'<text x="52" y="655" font-size="11" fill="{muted}">ranked by refusal counts from LEARN and by the '

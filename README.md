@@ -46,7 +46,7 @@ Solid = built, dashed = roadmap. Numbers only come from pandas. Two gates: the *
 | How it's tested as a replay loop (the sandbox) | [`docs/REPLAY_SANDBOX.md`](docs/REPLAY_SANDBOX.md): three commands to try it |
 | How the workbench scores projects, with a worked example | [`docs/SCORING.md`](docs/SCORING.md) |
 | What happened inside one answer, step by step | [`docs/TRACING.md`](docs/TRACING.md) |
-| Every incident, its fix and its guard | [`docs/INCIDENTS.md`](docs/INCIDENTS.md): 17 so far, with severity and how each was found |
+| Every incident, its fix and its guard | [`docs/INCIDENTS.md`](docs/INCIDENTS.md): 18 so far, with severity and how each was found |
 | Deploy, roll back, logs, what to do when an answer looks wrong | [`docs/RUNBOOK.md`](docs/RUNBOOK.md) |
 | **Question agent** (picks 1 of 7 tools) | [`ask/agent.py`](ask/agent.py), entry point [`ask.py`](ask.py) |
 | The tools that compute every number | [`ask/tools.py`](ask/tools.py) |
@@ -72,7 +72,7 @@ python pipeline/fetch_dld.py        # re-pull the real data (1 Jan this year →
 python pipeline/fetch_dubai_south.py  # project-level Dubai South extract for the workbench
 python decide/test_decide.py        # 15 tests: every objective uses resale evidence, thin projects never ranked, liquidity counted inside the budget, price range shown, stress, gaps
 python decide/test_converse.py      # 26 tests: same objectives as the evidence view, understands budgets (ranges and single amounts) and priorities, says when it cannot read one; never writes a number the engine didn't produce
-python insights/test_loop.py        # 22 tests: every step traced, two visitors never mixed, votes joined to answers, conversations keep their frame, hostile input stays inert
+python insights/test_loop.py        # 27 tests: every step traced, two visitors never mixed, votes joined to answers, conversations keep their frame, hostile input stays inert
 python ask/tracing.py "price trend in both"   # show what happened inside one answer
 python insights/review.py           # read live logs → rephrase chains, refusal demand, eval candidates
 ```
@@ -155,13 +155,17 @@ The data forced two honest relabels: 94% of 2026 sales are developer first-sales
 
 Every question asked on the live site is logged as one structured line: the question and [what each step did](docs/TRACING.md), with a random ID per page visit, no cookie, no IP and nothing that identifies the visitor. Each answer asks "Did this answer your question?". `python insights/review.py` then:
 
-1. **archives** new questions locally (Vercel keeps logs briefly; the archive makes it cumulative);
+1. **archives** new questions locally (Vercel keeps logs for one hour, so `--collect` runs every 20 minutes);
 2. **replays** each one against the current code, showing what the visitor saw then and what they would see now;
 3. **flags rephrase chains** (a typed question followed within 2 minutes by another sharing a word). People rephrase when the answer missed;
 4. **counts refusals as demand** and maps each category to the roadmap item that would turn it into an answer;
 5. **lists "No" votes first**, read by what the tool did;
 6. **checks each workbench conversation** kept its budget, stage, Expo choice and objective;
 7. **proposes** new typed questions as eval candidates with a *suggested* label.
+
+Each morning `--brief` turns that into [a short message](docs/RUNBOOK.md#the-morning-brief): what failed or got a "No", the trace IDs, and one next step. It carries no visitor's words, and stays quiet when nobody came.
+
+[![Morning brief: what starts it, the work, the result, a person decides](docs/morning_brief.svg)](docs/morning_brief.svg)
 
 It never changes a rule, threshold or eval label by itself. A public text box that rewrote its own rules could be steered by anyone typing into it, so the loop proposes and a person approves. See [`insights/sample_report_2026-09-28.md`](insights/sample_report_2026-09-28.md): run on the owner's own sessions, it flagged the exact chain that exposed the pooled-trend bug, from timing and shared words alone. Visitors' questions stay out of git.
 

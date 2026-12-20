@@ -7,6 +7,8 @@ description: Turn what real visitors asked into approved eval cases and roadmap 
 
 ## Steps
 
+0. **Start from the morning brief** if there is one. It names the worst problem and its trace ID.
+   "Not watched for 6.0h" means visits in that time are missing, not that nobody came.
 1. **Run the review.** `python insights/review.py` pulls recent production logs
    (or `--file logs.jsonl` for a saved export). It archives every question to
    `insights/data/` (git-ignored: visitors' questions never go in the repo).

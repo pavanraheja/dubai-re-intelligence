@@ -213,6 +213,49 @@ def test_a_question_that_crashes_does_not_stop_the_review():
     assert out[0]["now"][1] == "crashed (ZeroDivisionError)"
 
 
+# ── the morning brief ─────────────────────────────────────────────────────
+H = 3_600_000
+WATCHED = [T0 + i * H // 3 for i in range(73)]             # a pull every 20 minutes for a day
+
+
+def brief_of(rows=(), turns=(), wb=(), chains=(), pulls=WATCHED):
+    return review.brief(list(rows), list(turns), list(wb), list(chains), pulls, T0 + 24 * H)
+
+
+def asked(hour, q="price trend", **kw):
+    return {"ts": T0 + hour * H, "sid": A, "trace": B, "q": q, "then": {"tools": ["x"], "refused": []}, **kw}
+
+
+def test_the_brief_is_silent_when_nobody_visited():
+    assert brief_of() == "" and brief_of(rows=[asked(-1)]) == ""
+
+
+def test_the_brief_leads_with_the_worst_and_names_the_trace():
+    out = brief_of(rows=[asked(2, helpful=False), asked(3, error="KeyError", trace=A)])
+    assert out.index("1 failed") < out.index("1 marked No")
+    assert out.endswith(f"Next: fix the failure first.\npython insights/review.py --trace {A}")
+    assert brief_of(rows=[asked(2)]).endswith("Nothing needs you.")
+
+
+def test_the_brief_never_carries_visitors_words():
+    secret = "my name is Zed"
+    t = turn(4, A, secret, [1e6, 2e6])
+    w = [{"ts": t["ts"], "q": secret, "ignored_then": True, "lost_then": []}]
+    rows = [asked(2, secret, helpful=False), asked(2.01, secret, error="KeyError")]
+    assert "Zed" not in brief_of(rows=rows, turns=[t], wb=w, chains=[rows])
+
+
+def test_a_broken_collector_does_not_look_like_a_quiet_day():
+    assert "Check the collect job" in brief_of(pulls=[])
+
+
+def test_the_brief_says_when_nothing_was_watching():
+    assert "Not watched" not in brief_of(rows=[asked(1)])
+    asleep = [p for p in WATCHED if not T0 + 10 * H < p < T0 + 17 * H]       # 7h asleep, last hour still in the logs
+    assert "Not watched for 6.0h" in brief_of(rows=[asked(1)], pulls=asleep)
+    assert review.unwatched_minutes([], T0, T0 + H) == 60
+
+
 def test_pages_send_the_session_and_ask_for_feedback():
     for page in ("page.html", "decide.html"):
         html = open(os.path.join(ROOT, "api", page)).read()

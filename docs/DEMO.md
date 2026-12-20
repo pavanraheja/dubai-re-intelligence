@@ -52,6 +52,7 @@ Diagrams: [`workbench_turn.svg`](workbench_turn.svg) (what happens in one turn) 
 | Do | Point at |
 |---|---|
 | Show [`loop_caught_it.svg`](loop_caught_it.svg) | In one live session, 4 of 23 turns gave a budget that silently didn't apply. The loop replayed them, a person turned them into tests, and after the fix all 4 apply |
+| Show [`morning_brief.svg`](morning_brief.svg) | What starts it, the work, the result. Each morning a short message names what went wrong, the trace ID and one next step. It can't change anything; a person decides |
 | Open [`REPLAY_SANDBOX.md`](REPLAY_SANDBOX.md) | Eval sets, the grader and the learning loop work as one replay loop. A person approves every new label |
 
 Say: *"Unit tests only cover what I thought of. The loop replays what people actually typed."*
@@ -71,7 +72,8 @@ Say: *"Unit tests only cover what I thought of. The loop replays what people act
 | "Why these weights?" | [`SCORING.md`](SCORING.md#the-five-investor-objectives-presets): five investor objectives, each written down so it can be argued with |
 | "How do you debug a wrong answer?" | [`TRACING.md`](TRACING.md): the trace of one question, step by step, and how a "No" vote reaches the review list |
 | "Can I try to break it?" | [`REPLAY_SANDBOX.md`](REPLAY_SANDBOX.md#try-it-three-commands-no-key-about-a-minute): three commands, and how to break it on purpose |
-| "What has gone wrong so far?" | [`INCIDENTS.md`](INCIDENTS.md): 17 incidents, 6 of them S1, each with its fix; all but one left an automated guard |
+| "What runs on its own?" | [`RUNBOOK.md`](RUNBOOK.md#the-morning-brief): only log collection and the morning brief. Rules, labels and deploys wait for a person |
+| "What has gone wrong so far?" | [`INCIDENTS.md`](INCIDENTS.md): 18 incidents, 6 of them S1, each with its fix; all but one left an automated guard |
 | "How would you run this in production?" | [`RUNBOOK.md`](RUNBOOK.md): deploy, rollback, logs, and the steps when a live answer looks wrong |
 
 ## If something goes wrong live

@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 """
-Three diagrams for presenting the demo, one idea each:
+Diagrams for presenting the demo, one idea each:
 
   docs/workbench_turn.svg   what happens between a typed message and the reply
   docs/sell_later.svg       "I need to sell in 3 years": shown, proxy, not in the data
   docs/loop_caught_it.svg   how the learning loop caught the 10 Dec silent-budget bug
+  docs/morning_brief.svg    what starts the morning brief, the work, the result
 
     python docs/make_demo_diagrams.py
 
 The first two run the real code, so their example numbers are what the product says today.
-The third is a dated record of one session and is typed, not computed.
+The third is a dated record of one session and is typed, not computed. The fourth runs the
+real brief on made-up visits, and says so.
 """
 import os
 import sys
@@ -18,6 +20,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from decide.converse import converse  # noqa: E402
 from decide.engine import MIN_SALES  # noqa: E402
+from insights.review import brief  # noqa: E402
 
 INK, MUTED, SURFACE, SOFT = "#16202a", "#5a6672", "#ffffff", "#f5f6f2"
 GATE, WARN, OK = "#1d5b8f", "#a35a00", "#2f6b3a"
@@ -205,6 +208,41 @@ def loop_caught_it():
                     "The person never knows the answer is for a different question.", 12, MUTED, italic=True)
     s.save("loop_caught_it.svg")
 
+
+# ---------------------------------------------------------------- morning brief
+def morning_brief():
+    hour = 3_600_000
+    visit = lambda h, trace, **kw: {"ts": h * hour, "sid": "a" * 32, "trace": trace, "q": "example",
+                                    "then": {"tools": ["x"], "refused": []}, **kw}
+    rows = [visit(9, "7c1e40d2"), visit(9.1, "b92f6a08", helpful=False),
+            visit(9.2, "15d3c7ee", then={"tools": ["x"], "refused": ["advice question"]})]
+    awake = [m * hour // 3 for m in range(73) if not 48 < m < 60]
+    message = brief(rows, [], [], [], awake, 24 * hour).splitlines()
+    s = Svg(1100, 350, "The morning brief. A schedule starts it; the loop replays yesterday's questions and "
+                       "workbench turns on current code; a short message names what went wrong with trace IDs "
+                       "and one next step; a person decides.")
+    s.text(30, 34, "The morning brief: it finds the problem, a person decides", 18, weight=700)
+    s.text(30, 56, "The message is the real code's output, run on made-up visits.", 13, MUTED)
+    y, h = 80, 200
+    s.box(30, y, 200, h, stroke=GATE, width=2)
+    s.text(44, y + 26, "1  What starts it", 14, GATE, 700)
+    s.lines(44, y + 54, ["Every 20 minutes: save", "the logs (they expire", "after one hour).", "", "Every morning, 08:30:", "write the brief."], 12, INK, 18)
+    s.box(252, y, 210, h)
+    s.text(266, y + 26, "2  The work", 14, INK, 700)
+    s.lines(266, y + 54, ["Replay each question on", "current code. Put errors", "and \u201cNo\u201d votes first.", "Check workbench turns", "kept their budget.", "Note time not watched."], 12, INK, 18)
+    s.box(484, y, 400, h, stroke=OK, width=2)
+    s.text(498, y + 26, "3  The result: one message", 14, OK, 700)
+    lines = [w for m in message for w in wrap(m, 58)]
+    s.lines(498, y + 54, lines, 12, INK, 18)
+    s.box(906, y, 164, h, stroke=WARN, width=2)
+    s.text(920, y + 26, "4  Person decides", 14, WARN, 700)
+    s.lines(920, y + 54, ["Opens the trace,", "fixes the rule,", "approves the test.", "", "The brief can't", "change anything."], 12, INK, 18)
+    for x in (232, 464, 886):
+        s.arrow(x, y + h / 2, x + 18, y + h / 2)
+    s.text(30, 312, "It sends counts and trace IDs, never what a visitor typed. It stays quiet when nobody came, "
+                    "and says so when it wasn't watching.", 12, MUTED, italic=True)
+    s.save("morning_brief.svg")
+
 # ---------------------------------------------------------------- 4. system map
 def system_map():
     """Interfaces → agents → code that computes → data, with the loop and its human gate."""
@@ -265,9 +303,9 @@ def system_map():
     s.box(30, y, 1040, 150, fill=SOFT, stroke=SOFT)
     s.text(46, y + 24, "HOW IT IMPROVES: nothing changes itself", 11, MUTED, 700)
     steps = [("Logs", ["one line per question", "and workbench turn"]),
-             ("Learning loop", ["replays on current code;", "flags misses"]),
+             ("Learning loop", ["replays on current code;", "a brief each morning"]),
              ("Person approves", ["every new eval label", "(the human gate)"]),
-             ("Evals + tests", ["138 questions, 79 tests;", "missed refusals = 0"]),
+             ("Evals + tests", ["138 questions, 84 tests;", "missed refusals = 0"]),
              ("Deploy", ["merged PR, then CLI;", "rollback is one command"])]
     for i, (t, sub) in enumerate(steps):
         bx = 46 + i * 204
@@ -286,4 +324,5 @@ if __name__ == "__main__":
     workbench_turn()
     sell_later()
     loop_caught_it()
+    morning_brief()
     system_map()

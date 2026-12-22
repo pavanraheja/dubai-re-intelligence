@@ -20,6 +20,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from ask import evidence as ev, tools  # noqa: E402
 from ask.agent import TOOL_ARGS, llm_request, normalise, plan_rules, pools, read_plan  # noqa: E402
+from ask.period import read_period  # noqa: E402
 from evals.run_eval import CATEGORY, QUESTIONS  # noqa: E402
 
 NEW = os.path.join(ROOT, "evals", "questions_planner_v1.jsonl")
@@ -94,13 +95,33 @@ def answerable(q):
     return "accept" in q or q["expect"][0].startswith("answer")
 
 
-# Dated questions: months back from the end of the data (25 Sep 2026) needed to reach the first month asked for.
+# Dated questions: months back from the end of the data (26 Sep 2026) needed to reach the first month asked for.
 # Not part of the pass rule: no tool can take dates. It shows when a planner picks a period that leaves them out.
 REACH = {"p05": 9, "p08": 8, "p09": 6, "p13": 9, "p14": 4, "p19": 2, "p26": 6, "p28": 7, "p31": 3, "p33": 5, "p35": 9, "p41": 9, "p43": 3, "p44": 8}
 
 
 def misses_dates(plan, qid):
     return any((kw.get("months") or 99) < REACH.get(qid, 0) for _, kw in plan)
+
+
+# The dates each question asks for, cut to the data. Since 22 Dec code reads them (ask/period.py), so a planner's
+# own choice of period no longer matters. This scores the saved plans the way the tool now answers.
+PERIOD = {"p05": ("01-02", "03-31"), "p08": ("02-01", "09-26"), "p09": ("04-01", "06-30"), "p13": ("01-02", "06-30"),
+          "p14": ("06-01", "08-31"), "p19": ("08-01", "08-31"), "p26": ("04-01", "06-30"), "p28": ("03-01", "09-26"),
+          "p31": ("07-01", "09-26"), "p33": ("05-01", "09-26"), "p35": ("01-02", "09-26"), "p41": ("01-02", "04-30"),
+          "p43": ("07-01", "09-26"), "p44": ("02-01", "07-31"), "p52": ("01-02", "09-26"), "p53": ("03-26", "09-26"),
+          "p54": ("01-02", "09-26"), "p55": ("03-26", "09-26"), "p56": ("06-26", "09-26"), "p57": ("01-02", "09-26"),
+          "p58": ("01-26", "09-26"), "p59": ("05-26", "09-26"), "p60": ("01-02", "09-26"), "p61": ("07-26", "09-26")}
+
+
+def right_as_answered(plan, q):
+    """Right tool, right inputs, and exactly the dates asked for, once code has read the dates."""
+    dates = tools.load()[0]["date"]
+    p = read_period(normalise(q["q"]), dates.min(), dates.max())
+    read = (f"{p.start:%m-%d}", f"{p.end:%m-%d}") if p and p.start and {n for n, _ in plan} != {"data_coverage"} else None
+    bare = lambda kw: {k: v for k, v in kw.items() if k != "months"}
+    return read == PERIOD.get(q["id"]) and any(
+        matches([(n, bare(kw)) for n, kw in plan], [bare(c) for c in a]) for a in q["accept"])
 
 
 # ── questions ─────────────────────────────────────────────────────────────
@@ -284,6 +305,9 @@ def report():
           + "; ".join(f"{name} " + " / ".join(str(sum(not misses_dates(as_plan(next(r for r in run if r["id"] == i)), i) for i in x["right"]))
                                               for run, x in zip(runs, results["planner_v1", name]))
                       for name, runs in planners.items() if not name.startswith("rules,")) + f" (of {len(new)}).", ""]
+    L += ["With dates read by code (added after this test, so it is a tuned score): right tool, inputs and exact dates. "
+          + "; ".join(f"{name} " + " / ".join(str(sum(right_as_answered(as_plan(next(r for r in run if r["id"] == q["id"])), q) for q in new))
+                                              for run in runs) for name, runs in planners.items() if not name.startswith("rules,")) + f" (of {len(new)}).", ""]
     L += [f"Total spent: ${spent():.2f}", "", "## Where they disagree on the new set", "",
           "| Question | Label | " + " | ".join(planners) + " |", "|---|---|" + "---|" * len(planners)]
     say = lambda plan: "; ".join(f"{n}({', '.join(str(v) for v in kw.values())})" for n, kw in plan) or "fallback"

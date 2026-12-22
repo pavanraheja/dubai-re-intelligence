@@ -8,6 +8,10 @@ on everyday phrasing.
 **Rules or Claude as the planner?** Tested on 22 Dec with a sixth, separate set of 61 questions that also checks
 the inputs. Rules 31/49, Claude Haiku 5.5 47/49, and 12/12 refusals right: [`planner/README.md`](planner/README.md).
 
+**Dates:** 40 more questions by a model that never saw the code, scored on the exact period read. First contact
+**36/40**; 40/40 after fixes (tuned). The labels are proposed, not yet approved by a person:
+`python evals/dates_test.py`, questions in [`proposed/`](proposed/questions_dates_v1.jsonl).
+
 ```bash
 python evals/run_eval.py                  # every set; writes summary.json
 python evals/run_eval.py --split holdout  # one set
@@ -131,6 +135,5 @@ Every miss, from any layer, is in [`docs/INCIDENTS.md`](../docs/INCIDENTS.md) wi
 
 ## 8. Next
 
-- **Let the tools take real dates**, the weakness the planner test exposed in both planners.
 - **Numeric-accuracy checks**: reconcile answers against an independent calculation.
 - **Workbench evals** as labelled conversations, once there are more real sessions.

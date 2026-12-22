@@ -100,7 +100,7 @@ def diagram(theme):
     box(c[0], y, "Visitor", "page.html")
     box(c[1], y, "normalise", "harbor → harbour")
     box(c[2], y, "REFUSAL GATE", "6 categories", accent=True)
-    box(c[3], y, "planner", "rules · Claude optional")
+    box(c[3], y, "planner + dates", "rules pick · code dates")
     box(c[4], y, "7 pandas tools", "medians")
     box(c[5], y, "evidence grade", "basis · confidence")
     arrow([(c[0] + BW, 251), (c[1], 251)], "asks", c[1] - 9, 219)

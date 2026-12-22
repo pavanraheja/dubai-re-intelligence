@@ -7,7 +7,7 @@ Open these tabs before you start:
 3. This repo, on the README (it has the architecture diagram)
 
 Each beat has three parts: what to do, what to point at, and the diagram to show if there's a question.
-The numbers below were current on 10 Dec 2026. The diagrams regenerate from the live code
+The numbers below were current on 22 Dec 2026. The diagrams regenerate from the live code
 (`python docs/make_demo_diagrams.py`), so trust a diagram over this page if they differ.
 
 ---
@@ -18,6 +18,8 @@ The numbers below were current on 10 Dec 2026. The diagrams regenerate from the 
 |---|---|
 | Click **Will Creek Harbour prices keep rising?** | It refuses and gives the reason (forward-looking). The two chips underneath are questions it *can* answer |
 | Click **Monthly price trend in Dubai Creek Harbour** (offered under the refusal) | Every number shows its basis: rows, date range, source, confidence grade |
+| Type **Compare the two communities from April to June** | The period it read is shown first, and every number is for those dates only. Year on year says "not computed": the data has no 2025 |
+| Type **Creek Harbour sales in October** | No answer, with the reason: the data ends 26 Sep. It doesn't quietly show another month |
 | Type **Sales volume by month in creek harbor** | It leads with monthly sales counts. September is flagged as a partial month (data runs to 25 Sep), so the drop isn't read as a fall |
 
 Say: *"Words can be generated. Numbers cannot. Every figure comes from pandas, and the refusal gate runs before any model."*
@@ -70,11 +72,11 @@ Say: *"Unit tests only cover what I thought of. The loop replays what people act
 |---|---|
 | "How does it all fit together? Which parts are AI?" | [`HOW_IT_WORKS.md`](HOW_IT_WORKS.md): the system map, the agents table (what is a model, what is code) and the FAQ |
 | "Why these weights?" | [`SCORING.md`](SCORING.md#the-five-investor-objectives-presets): five investor objectives, each written down so it can be argued with |
-| "Why rules and not an LLM? Is this the best design?" | [`evals/planner/README.md`](../evals/planner/README.md): I tested it. Pass rule first, then 49 new questions: rules 31, Claude Haiku 47. The model should choose the tool; code should keep the refusals and the numbers. Live still runs rules |
+| "Why rules and not an LLM? Is this the best design?" | [`evals/planner/README.md`](../evals/planner/README.md): I tested it. Pass rule first, then 49 new questions: rules 31, Claude Haiku 47. The model should choose the tool; code should keep the refusals and the numbers. Live still runs rules. Claude's weak spot was dates, so code reads those now |
 | "How do you debug a wrong answer?" | [`TRACING.md`](TRACING.md): the trace of one question, step by step, and how a "No" vote reaches the review list |
 | "Can I try to break it?" | [`REPLAY_SANDBOX.md`](REPLAY_SANDBOX.md#try-it-three-commands-no-key-about-a-minute): three commands, and how to break it on purpose |
 | "What runs on its own?" | [`RUNBOOK.md`](RUNBOOK.md#the-morning-brief): only log collection and the morning brief. Rules, labels and deploys wait for a person |
-| "What has gone wrong so far?" | [`INCIDENTS.md`](INCIDENTS.md): 19 incidents, 6 of them S1, each with its fix; all but one left an automated guard |
+| "What has gone wrong so far?" | [`INCIDENTS.md`](INCIDENTS.md): 21 incidents, 7 of them S1, each with its fix; all but one left an automated guard |
 | "How would you run this in production?" | [`RUNBOOK.md`](RUNBOOK.md): deploy, rollback, logs, and the steps when a live answer looks wrong |
 
 ## If something goes wrong live

@@ -7,12 +7,14 @@ Two planners, same tools, same evidence rules:
 
 The planner only chooses WHICH tool runs. It never produces the numbers, and it
 cannot override a refusal. That separation is the point: the model is allowed to
-be wrong about intent, never about evidence.
+be wrong about intent, never about evidence. Dates are read by code too (ask/period.py)
+and applied to whatever tool was chosen.
 """
 import json
 import os
 import re
 from . import tools, evidence as ev
+from .period import read_period
 from .tracing import step
 
 AREAS = {"emaar south": "EMAAR SOUTH", "emaar": "EMAAR SOUTH", "south": "EMAAR SOUTH",
@@ -36,10 +38,6 @@ def plan_rules(question):
     """Deterministic intent match. Returns a list of (tool_name, kwargs)."""
     q = question.lower()
     area = _area_in(q)
-    months = 12
-    m = re.search(r"(\d+)\s*(month|months|year|years)", q)
-    if m:
-        months = int(m.group(1)) * (12 if "year" in m.group(2) else 1)
 
     if any(w in q for w in ("what can you", "coverage", "what data", "what's in the data",
                             "can you answer", "scope", "this data", "the data actually",
@@ -67,9 +65,9 @@ def plan_rules(question):
         # No community named → one breakdown per community. Never pool the two: a pooled
         # median is mostly the bigger community and can move on mix alone.
         if area is None:
-            return [("segment_breakdown", {"area": a, "by": by, "months": months, "sort": sort})
+            return [("segment_breakdown", {"area": a, "by": by, "sort": sort})
                     for a in ("DUBAI CREEK HARBOUR", "EMAAR SOUTH")]
-        return [("segment_breakdown", {"area": area, "by": by, "months": months, "sort": sort})]
+        return [("segment_breakdown", {"area": area, "by": by, "sort": sort})]
     if any(w in q for w in ("trend", "over time", "direction", "moving", "growth", "rising",
                             "falling", "momentum", "monthly", "month by month",
                             "more expensive over", "got more expensive", "over the past",
@@ -77,18 +75,18 @@ def plan_rules(question):
                             "cooling", "heating", "since", "change", "by month", "per month",
                             "demand")):
         if area is None:     # "trend in both", "in comparison", or no community named
-            return [("compare_trends", {"months": max(months, 24)})]
-        return [("price_trend", {"area": area, "months": max(months, 24)})]
+            return [("compare_trends", {})]
+        return [("price_trend", {"area": area})]
     if any(w in q for w in ("compare", "comparison", "versus", " vs ", "better", "faster", "outperform",
                             "which community", "absorb", "two communities", "which of the two",
                             "side by side", "cheaper", "more expensive", "transactions",
                             "deals", "stack up")):
-        return [("compare_communities", {"months": months})]
+        return [("compare_communities", {})]
     # one named community and no more specific ask ("what's going on with X") -> its snapshot
     if area:
         return [("community_snapshot", {"area": area})]
     # default: give the comparison plus coverage, rather than guessing
-    return [("compare_communities", {"months": months}), ("data_coverage", {})]
+    return [("compare_communities", {}), ("data_coverage", {})]
 
 
 PLANNER_MODEL = "claude-haiku-5-5"      # won the planner test, 22 Dec 2026: evals/planner/README.md
@@ -202,14 +200,26 @@ def ask(question, planner="auto"):
         if planner != "rules" and not used_llm and os.environ.get("ANTHROPIC_API_KEY"):
             s["fell_back"] = True        # Claude was asked and gave no usable plan
 
+    df, source = tools.load()
+    with step("period") as s:
+        # what the data covers has no period: "anything from 2025?" is answered by its dates
+        # and in a refused forecast the date is the future, so the closest numbers stay the whole period
+        undated = {n for n, _ in plan} == {"data_coverage"} or any(r.startswith("forward-looking") for r in refusals)
+        period = None if undated else read_period(question, *tools._window(df))
+        if period:
+            s.update(read=period.label or None, notes=len(period.notes))
+
     results = []
     for name, kwargs in plan:
+        if period and period.start and name != "data_coverage":
+            if period.outside:
+                results.append((name, {}, ev.Evidence(source=source, confidence="INSUFFICIENT", refusals=[period.outside])))
+                continue
+            # the dates read here replace any period the planner chose
+            kwargs = {k: v for k, v in kwargs.items() if k != "months"} | {"period": (period.start, period.end)}
         fn = tools.TOOLS[name]
         with step("tool", tool=name, args=kwargs) as s:
-            try:
-                data, e = fn(**kwargs)
-            except TypeError:
-                data, e = fn()
+            data, e = fn(**kwargs)
             s.update(rows=e.rows, confidence=e.confidence)
         # Asked about a segment with zero sales? Say "none" instead of listing the others.
         if name == "segment_breakdown" and data.get("by") == "rooms":
@@ -224,6 +234,7 @@ def ask(question, planner="auto"):
     # (live 10 Dec: "Sales volume by month in creek harbor" was answered in AED/sqft only).
     return {"question": question, "focus": "volume" if VOLUME.search(question.lower()) else "price",
             "planner": "llm" if used_llm else "rules",
+            "period": {"label": "" if period.outside else period.label, "notes": period.notes} if period else None,
             "scope_refusals": refusals,
             "results": results}
 
@@ -238,6 +249,10 @@ def render(answer):
         out.append("")
         out.append("  What I can show instead (this does NOT answer the question asked):")
         out.append("")
+
+    p = answer.get("period")
+    if p:
+        out += [f"  Period: {p['label']}"] * bool(p["label"]) + [f"  ! {n}" for n in p["notes"]] + [""]
 
     for name, data, e in answer["results"]:
         out.append(f"[{name}]")
@@ -279,7 +294,8 @@ def _fmt(name, d, focus="price"):
             lines.append(f"  {d['area'].title()}: AED {d['first']}/sqft ({months[0]}) "
                          f"→ AED {d['last']}/sqft ({months[-1]})")
             change = (d["last"] / d["first"] - 1) * 100 if d["first"] else 0
-            lines.append(f"  change over window: {change:+.1f}% · {len(s)} months with enough deals")
+            if len(s) > 1:
+                lines.append(f"  change over window: {change:+.1f}% · {len(s)} months with enough deals")
     elif name == "segment_breakdown":
         for seg, v in list(d.get("segments", {}).items())[:6]:
             lines.append(f"  {seg:<22} {v['txns']:>5} txns · AED {v['median_ppsf']}/sqft · "

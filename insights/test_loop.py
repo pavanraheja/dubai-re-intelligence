@@ -40,8 +40,8 @@ def turn(minute, sid, q, budget, **frame):
 # ── traces ────────────────────────────────────────────────────────────────
 def test_an_ask_trace_records_each_step_in_order():
     _, body, (line,) = call("get", "/api/ask?q=price trend in emaar south")
-    assert [s["step"] for s in line["steps"]] == ["refusal_gate", "planner", "tool"]
-    tool = line["steps"][2]
+    assert [s["step"] for s in line["steps"]] == ["refusal_gate", "planner", "period", "tool"]
+    tool = line["steps"][3]
     assert tool["tool"] == "price_trend" and tool["args"]["area"] == "EMAAR SOUTH" and tool["rows"] > 30
     assert all(s["ms"] >= 0 for s in line["steps"]) and line["version"] and line["sid"] == A
     assert body["trace"] == line["trace"]                    # what feedback points back at

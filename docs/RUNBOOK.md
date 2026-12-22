@@ -15,11 +15,12 @@ the rules planner and the template writer are the defaults.
 
 ## Before any change ships
 
-All four must pass. A missed refusal is the one number that must stay at 0.
+All must pass. A missed refusal is the one number that must stay at 0.
 
 ```bash
 python evals/run_eval.py          # 138 questions · missed refusals 0
 python ask/test_ask.py
+python ask/test_period.py
 python decide/test_decide.py
 python decide/test_converse.py
 python insights/test_loop.py

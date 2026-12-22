@@ -24,6 +24,7 @@ EVAL_SUMMARY = os.path.join(ROOT, "evals", "summary.json")
 
 def as_json(a):
     return {"question": a["question"], "planner": a["planner"], "focus": a.get("focus", "price"),
+            "period": a.get("period"),
             "scope_refusals": a["scope_refusals"],
             "results": [{"tool": n, "data": d,
                          "evidence": {"rows": e.rows, "confidence": e.confidence,

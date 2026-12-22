@@ -30,6 +30,10 @@ Needed to pass: 36. Missed refusals 0, fallbacks 0, pooled 0, for every planner.
 **Decision:** Haiku 5.5 is now the default for the *optional* Claude planner. **The live site still uses rules.**
 Recommended before switching it on: let the tools take real dates.
 
+**Dates, done the same day.** Code now reads the dates ([`ask/period.py`](../../ask/period.py)), whichever planner
+runs. The saved replies re-scored on tool, inputs *and* exact dates: Haiku 47 / 46 / 47, rules 34. That is a tuned
+score, made after seeing these questions, so the result above stays the one to quote.
+
 ## The pass rule
 
 Claude replaces the rules only if **all three** hold:

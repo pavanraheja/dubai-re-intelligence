@@ -1,0 +1,40 @@
+{"id": "t01", "q": "how many sales in Emaar South in march?", "start": "2026-03-01", "end": "2026-03-31"}
+{"id": "t02", "q": "creek harbour transactions Feb 2026", "start": "2026-02-01", "end": "2026-02-28"}
+{"id": "t03", "q": "avg price per sqft dubai creek harbor january", "start": "2026-01-02", "end": "2026-01-31"}
+{"id": "t04", "q": "What was the total value of registered sales in Emaar South between April and June 2026?", "start": "2026-04-01", "end": "2026-06-30"}
+{"id": "t05", "q": "DCH sales Q1", "start": "2026-01-02", "end": "2026-03-31"}
+{"id": "t06", "q": "q2 vs nothing, just give me q2 numbers for emaar south", "start": "2026-04-01", "end": "2026-06-30"}
+{"id": "t07", "q": "Please provide the number of apartment sales registered in Dubai Creek Harbour during the first half of 2026.", "start": "2026-01-02", "end": "2026-06-30"}
+{"id": "t08", "q": "emaar south villas H2", "start": "2026-07-01", "end": "2026-09-26"}
+{"id": "t09", "q": "sales since july pls", "start": "2026-07-01", "end": "2026-09-26"}
+{"id": "t10", "q": "how much was sold in creek harbour until end of April", "start": "2026-01-02", "end": "2026-04-30"}
+{"id": "t11", "q": "transactions before March in emaar south", "start": "2026-01-02", "end": "2026-02-28"}
+{"id": "t12", "q": "Median townhouse price in Emaar South after June", "start": "2026-07-01", "end": "2026-09-26"}
+{"id": "t13", "q": "deals from 15 march to 15 may", "start": "2026-03-15", "end": "2026-05-15"}
+{"id": "t14", "q": "biggest sale in DCH between 1/6/2026 and 30/6/2026", "start": "2026-06-01", "end": "2026-06-30"}
+{"id": "t15", "q": "emaar south sales Sept", "start": "2026-09-01", "end": "2026-09-26"}
+{"id": "t16", "q": "creek harbour salse in agust", "start": "2026-08-01", "end": "2026-08-31"}
+{"id": "t17", "q": "In the third quarter, how many off-plan units changed hands in Dubai Creek Harbour?", "start": "2026-07-01", "end": "2026-09-26"}
+{"id": "t18", "q": "show me volume from Nov 2025 to Feb 2026", "start": "2026-01-02", "end": "2026-02-28"}
+{"id": "t19", "q": "how many units sold in emaar south from August to December 2026", "start": "2026-08-01", "end": "2026-09-26"}
+{"id": "t20", "q": "Creek Harbour sales in Q4 2025", "start": "outside", "end": "outside"}
+{"id": "t21", "q": "what did emaar south do in november 2026", "start": "outside", "end": "outside"}
+{"id": "t22", "q": "tell me the prices of 2024 sales in DCH", "start": "outside", "end": "outside"}
+{"id": "t23", "q": "Sales registered on or after 1 May 2026 in Emaar South, please.", "start": "2026-05-01", "end": "2026-09-26"}
+{"id": "t24", "q": "How is number of sale in month of May for Creek Harbour?", "start": "2026-05-01", "end": "2026-05-31"}
+{"id": "t25", "q": "jan-mar vs... no just jan-mar total AED emaar south", "start": "2026-01-02", "end": "2026-03-31"}
+{"id": "t26", "q": "last 3 months sales in emaar south", "start": "2026-06-26", "end": "2026-09-26"}
+{"id": "t27", "q": "DCH avg price past 6 months", "start": "2026-03-26", "end": "2026-09-26"}
+{"id": "t28", "q": "how many deals in the last month?", "start": "2026-08-26", "end": "2026-09-26"}
+{"id": "t29", "q": "Creek Harbour transactions over the past two months", "start": "2026-07-26", "end": "2026-09-26"}
+{"id": "t30", "q": "last 2 weeks emaar south", "start": "2026-09-12", "end": "2026-09-26"}
+{"id": "t31", "q": "whats sold in last 4 wks in creek", "start": "2026-08-29", "end": "2026-09-26"}
+{"id": "t32", "q": "For an article: total sales value in Emaar South over the previous four months.", "start": "2026-05-26", "end": "2026-09-26"}
+{"id": "t33", "q": "give me data of last 8 month for dubai creek harbour", "start": "2026-01-26", "end": "2026-09-26"}
+{"id": "t34", "q": "may I know the average price of a 2 bed in Creek Harbour?", "start": null, "end": null}
+{"id": "t35", "q": "monthly sales count for emaar south", "start": null, "end": null}
+{"id": "t36", "q": "how many 3br townhouses sold per month on average", "start": null, "end": null}
+{"id": "t37", "q": "sales above 5 million in DCH", "start": null, "end": null}
+{"id": "t38", "q": "total transactions this year in both communities", "start": null, "end": null}
+{"id": "t39", "q": "1 bedroom units between AED 1.5m and 2m, how many sold", "start": null, "end": null}
+{"id": "t40", "q": "You may compare the price per sq ft of 4 bedroom villas by building?", "start": null, "end": null}

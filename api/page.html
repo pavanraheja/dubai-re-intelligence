@@ -164,11 +164,11 @@ function body(tool, d, focus = "price") {
   if (tool === "price_trend") {
     const s = d.monthly_median_ppsf || {}, ks = Object.keys(s);
     if (!ks.length) return `<p class="muted">No month has enough deals to plot.</p>`;
-    const ch = d.first ? ((d.last / d.first - 1) * 100).toFixed(1) : null;
+    const ch = d.first && ks.length > 1 ? ((d.last / d.first - 1) * 100).toFixed(1) : null;
     const vol = d.monthly_sales || {};
     if (focus === "volume") return volumeHead(title(d.area), vol, d.partial_month) +
       table(["Month", "Sales", "Median AED/sqft"], Object.keys(vol).map(m => [esc(m), n(vol[m]), s[m] == null ? "too few sales" : n(s[m])]));
-    return `<p><b>${title(d.area)}</b>: AED ${n(d.first)}/sqft (${ks[0]}) → AED ${n(d.last)}/sqft (${ks[ks.length - 1]})${ch ? ` · <b>${ch > 0 ? "+" : ""}${ch}%</b> over the window` : ""}</p>` + spark(s) +
+    return `<p><b>${title(d.area)}</b>: AED ${n(d.first)}/sqft (${ks[0]})${ks.length > 1 ? ` → AED ${n(d.last)}/sqft (${ks[ks.length - 1]})` : ""}${ch ? ` · <b>${ch > 0 ? "+" : ""}${ch}%</b> over the window` : ""}</p>` + spark(s) +
       table(["Month", "Sales", "Median AED/sqft"], Object.keys(vol).map(m => [esc(m), n(vol[m]), s[m] == null ? "too few sales" : n(s[m])]));
   }
   if (tool === "community_snapshot") {
@@ -221,6 +221,8 @@ function render(a) {
       tries.map(t => `<span class="chip try">${esc(t)}</span>`).join("") + `</div>`;
     h += `<div class="instead">Closest numbers available (they do <b>not</b> answer the question asked):</div>`;
   }
+  if (a.period) h += (a.period.label ? `<p><b>Period:</b> ${esc(a.period.label)}</p>` : "") +
+    a.period.notes.map(c => `<div class="caveat">${esc(c[0].toUpperCase() + c.slice(1))}</div>`).join("");
   for (const r of a.results) {
     const e = r.evidence;
     h += `<div class="tool">${esc(r.tool)}</div>`;

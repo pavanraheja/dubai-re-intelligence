@@ -52,6 +52,8 @@ Plan changed between runs on 0 of 128 questions. Median 0 ms, slowest 5% over 0 
 
 Stricter check, not in the pass rule: also fail an answer whose period leaves out the dates asked for. rules 31; claude-haiku-5-5 43 / 42 / 44; claude-sonnet-5-6 43 / 43 / 43 (of 49).
 
+With dates read by code (added after this test, so it is a tuned score): right tool, inputs and exact dates. rules 34; claude-haiku-5-5 47 / 46 / 47; claude-sonnet-5-6 46 / 46 / 46 (of 49).
+
 Total spent: $1.39
 
 ## Where they disagree on the new set

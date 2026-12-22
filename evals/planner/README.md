@@ -48,6 +48,7 @@ plain description of the site. It did not see the code, the prompt or the older 
 - One was dropped before any run: "Which of the two has the bigger homes on average?" No tool can answer it.
 - Two separate sets of labels were made without sight of each other. They agreed on 42 of 50, and
   the differences went to a person.
+- **Labels approved by Pavan on 22 Dec 2026 and frozen**, before any planner was run.
 
 The refusal check, which is shared by every planner, was seen on this set before the labels were approved,
 while the report was tested with made-up replies: 12 of 12 refused, 0 of 49 refused wrongly. The labels were

@@ -4,6 +4,32 @@ The planner decides which tool answers a question and with what inputs. The live
 This test asks whether Claude chooses better. **The pass rule below was committed before any question
 was written or any planner was run** (see the git history).
 
+## The answer
+
+**Claude Haiku 5.5 chooses better, and passes the rule.** Full tables: [`RESULT.md`](RESULT.md), recalculated from the
+saved replies in [`raw/`](raw).
+
+| New set, 49 questions with an answer | Right tool and inputs | Median time | Cost per 100 |
+|---|---|---|---|
+| Rules (live today) | **31** (63%) | under 1 ms | $0 |
+| **Claude Haiku 5.5** | **47 / 46 / 47** (96%) | 0.9 s | $0.02 |
+| Claude Sonnet 5.6 | 46 / 46 / 46 (94%) | 1.0 s | $0.34 |
+| Rules, then Claude when rules find no match | 34 / 34 / 34 (69%) | under 1 ms | under $0.02 |
+
+Needed to pass: 36. Missed refusals 0, fallbacks 0, pooled 0, for every planner. The whole test cost $1.39.
+
+- **Rules first, Claude as backup does not pass.** The rules are usually wrong by finding the *wrong* match, not by
+  finding none, so the backup is rarely asked.
+- **Haiku matches the rules on the old sets** (79 of 79, 79, then 78). Sonnet missed 3 to 5 there: it likes the month by month view.
+- **What Haiku got wrong:** three questions asking for one community's headline figures over dates (p31 and p43 in every
+  run, p09 once). It gave the side by side or month by month view.
+- **What it does worse than the rules:** dates. "January to March" became "the last 3 months", which is July to September.
+  The rules ignore dates and show everything. Failing those answers too leaves Haiku at 43 / 42 / 44, still well ahead.
+- **It is not perfectly repeatable.** Its plan changed between runs on 13 of 128 questions, mostly in ways that don't change the score.
+
+**Decision:** Haiku 5.5 is now the default for the *optional* Claude planner. **The live site still uses rules.**
+Recommended before switching it on: let the tools take real dates.
+
 ## The pass rule
 
 Claude replaces the rules only if **all three** hold:

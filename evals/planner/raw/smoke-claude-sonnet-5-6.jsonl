@@ -1,0 +1,1 @@
+{"id": "smoke", "run": 1, "at": "2026-12-22T14:33:40", "plan": [["compare_communities", {"months": 6}]], "ms": 902, "usage": {"in": 1273, "out": 48}, "cost": 0.003026, "stop": "end_turn", "blocks": ["text"], "reply": "{\"calls\":[{\"tool\":\"compare_communities\",\"area\":null,\"by\":null,\"months\":6,\"sort\":null,\"kind\":null}]}"}

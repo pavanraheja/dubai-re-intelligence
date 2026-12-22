@@ -5,6 +5,9 @@ The scores worth quoting are the **first-contact** ones, recorded before anythin
 **34/40 (85%)** on questions written by a model that never saw the code, and **18/30 (60%)**
 on everyday phrasing.
 
+**Rules or Claude as the planner?** Tested on 22 Dec with a sixth, separate set of 61 questions that also checks
+the inputs. Rules 31/49, Claude Haiku 5.5 47/49, and 12/12 refusals right: [`planner/README.md`](planner/README.md).
+
 ```bash
 python evals/run_eval.py                  # every set; writes summary.json
 python evals/run_eval.py --split holdout  # one set
@@ -128,8 +131,6 @@ Every miss, from any layer, is in [`docs/INCIDENTS.md`](../docs/INCIDENTS.md) wi
 
 ## 8. Next
 
-- **A new independent set** for a clean first-contact number on the current code.
+- **Let the tools take real dates**, the weakness the planner test exposed in both planners.
 - **Numeric-accuracy checks**: reconcile answers against an independent calculation.
-- **The Claude planner** benchmarked on all 138 questions as a constrained classifier. It ships only
-  if missed refusals stay 0.
 - **Workbench evals** as labelled conversations, once there are more real sessions.

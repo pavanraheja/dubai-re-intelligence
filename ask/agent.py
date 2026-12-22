@@ -91,7 +91,7 @@ def plan_rules(question):
     return [("compare_communities", {"months": months}), ("data_coverage", {})]
 
 
-PLANNER_MODEL = "claude-sonnet-5-6"
+PLANNER_MODEL = "claude-haiku-5-5"      # won the planner test, 22 Dec 2026: evals/planner/README.md
 # Which inputs each tool takes. Anything else a planner sends is dropped.
 TOOL_ARGS = {"compare_communities": ("months",), "price_trend": ("area", "months"),
              "compare_trends": ("months",), "segment_breakdown": ("area", "by", "months", "sort"),

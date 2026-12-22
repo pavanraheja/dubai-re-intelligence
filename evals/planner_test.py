@@ -94,6 +94,15 @@ def answerable(q):
     return "accept" in q or q["expect"][0].startswith("answer")
 
 
+# Dated questions: months back from the end of the data (25 Sep 2026) needed to reach the first month asked for.
+# Not part of the pass rule: no tool can take dates. It shows when a planner picks a period that leaves them out.
+REACH = {"p05": 9, "p08": 8, "p09": 6, "p13": 9, "p14": 4, "p19": 2, "p26": 6, "p28": 7, "p31": 3, "p33": 5, "p35": 9, "p41": 9, "p43": 3, "p44": 8}
+
+
+def misses_dates(plan, qid):
+    return any((kw.get("months") or 99) < REACH.get(qid, 0) for _, kw in plan)
+
+
 # ── questions ─────────────────────────────────────────────────────────────
 def read(path):
     return [json.loads(l) for l in open(path) if l.strip()] if os.path.exists(path) else []
@@ -271,6 +280,10 @@ def report():
               f"missed refusals {len(missed)} → **{'passes' if passed else 'does not pass'}**.",
               f"Plan changed between runs on {len(changed)} of {len(plans[0])} questions. Median {statistics.median(ms):.0f} ms, "
               f"slowest 5% over {ms[int(len(ms) * .95)]} ms. ${sum(r.get('cost', 0) for r in flat) / len(flat) * 100:.3f} per 100 questions.", ""]
+    L += ["Stricter check, not in the pass rule: also fail an answer whose period leaves out the dates asked for. "
+          + "; ".join(f"{name} " + " / ".join(str(sum(not misses_dates(as_plan(next(r for r in run if r["id"] == i)), i) for i in x["right"]))
+                                              for run, x in zip(runs, results["planner_v1", name]))
+                      for name, runs in planners.items() if not name.startswith("rules,")) + f" (of {len(new)}).", ""]
     L += [f"Total spent: ${spent():.2f}", "", "## Where they disagree on the new set", "",
           "| Question | Label | " + " | ".join(planners) + " |", "|---|---|" + "---|" * len(planners)]
     say = lambda plan: "; ".join(f"{n}({', '.join(str(v) for v in kw.values())})" for n, kw in plan) or "fallback"

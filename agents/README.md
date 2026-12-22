@@ -46,7 +46,7 @@ through a person.
 | Part | Job | Code |
 |---|---|---|
 | Refusal gate | Runs **before** planning. Refuses what the data can't support (thin samples, areas not covered, year-on-year, pooled trends) | [`ask/evidence.py`](../ask/evidence.py) |
-| Planner | Picks one of 7 tools. A rule planner by default (no key, no network); optionally Claude. Either way it only names the tool | `plan_rules` / `plan_llm` in [`ask/agent.py`](../ask/agent.py) |
+| Planner | Picks one of 7 tools. A rule planner by default (no key, no network); optionally Claude, which [tested better](../evals/planner/README.md). Either way it only names the tool | `plan_rules` / `plan_llm` in [`ask/agent.py`](../ask/agent.py) |
 | Tools | Seven pandas functions that compute every figure. A volume question ("sales by month") leads with sales counts, and a month the extract only partly covers is flagged | [`ask/tools.py`](../ask/tools.py) |
 
 ### Decision workbench: its parts

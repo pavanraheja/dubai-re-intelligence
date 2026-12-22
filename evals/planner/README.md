@@ -29,11 +29,41 @@ Claude replaces the rules only if **all three** hold:
 - **Older sets** (138 questions): reported, but they don't decide. The rules were tuned on them.
 - A label names the tool and only the inputs the question states. "Emaar South, last 6 months" must get
   that area and 6 months. If no period is given, any period passes.
+- Inputs are compared by what the tool really runs. The extract holds nine months, so "12 months" and
+  "24 months" are the same answer. *(Added while labelling, before any planner was run.)*
 - A missing, extra or wrong call fails. `data_coverage` next to a right answer is allowed, for both planners.
 - A Claude reply that can't be used is a **fallback**. It is counted, shown separately and scored as
   wrong, because the rules' answer is not Claude's.
 - Rules run once (they always give the same answer). Each Claude model runs three times.
 - The test stops at $5.
+
+## The new set
+
+61 questions: 49 to answer, 12 to refuse. Claude Opus 5.6 wrote them with no tools, no files and only a
+plain description of the site. It did not see the code, the prompt or the older questions.
+
+- 52 were written first. They gave periods as dates ("Jan to Jun"), which no tool can take, so the same
+  writer was asked for 10 more with periods counted back from now. The dated ones are kept and scored on
+  tool and area.
+- One was dropped before any run: "Which of the two has the bigger homes on average?" No tool can answer it.
+- Two separate sets of labels were made without sight of each other. They agreed on 42 of 50, and
+  the differences went to a person.
+
+The refusal check, which is shared by every planner, was seen on this set before the labels were approved,
+while the report was tested with made-up replies: 12 of 12 refused, 0 of 49 refused wrongly. The labels were
+already written. No planner has been run on it.
+
+## Found while building the test
+
+- **Unreadable replies looked like rules answers.** `plan_llm()` read only the first part of a reply. Current
+  models can put a thinking block first, and then every answer silently came from the rules. Reproduced with
+  a stand-in reply, fixed, and now recorded as `fell_back` in the trace. The live site calls no model, so no
+  visitor was affected.
+- **The Claude prompt left out `compare_trends`** and did not say never to pool the communities. Both fixed,
+  and a plan that would pool is now rejected in code.
+- **Dates are ignored by every tool.** "Q3" or "Jan to Jun" gets a period counted back from the end of the data.
+  The answer states its period, but doesn't say that the dates asked for were not used. Neither planner can
+  fix this. It is left alone during the test, so that the rules are not tuned to the new questions.
 
 ## What this test can't show
 

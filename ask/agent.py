@@ -9,6 +9,7 @@ The planner only chooses WHICH tool runs. It never produces the numbers, and it
 cannot override a refusal. That separation is the point: the model is allowed to
 be wrong about intent, never about evidence.
 """
+import json
 import os
 import re
 from . import tools, evidence as ev
@@ -90,41 +91,82 @@ def plan_rules(question):
     return [("compare_communities", {"months": months}), ("data_coverage", {})]
 
 
+PLANNER_MODEL = "claude-sonnet-5-6"
+# Which inputs each tool takes. Anything else a planner sends is dropped.
+TOOL_ARGS = {"compare_communities": ("months",), "price_trend": ("area", "months"),
+             "compare_trends": ("months",), "segment_breakdown": ("area", "by", "months", "sort"),
+             "community_snapshot": ("area",), "notable_transactions": ("area", "kind"), "data_coverage": ()}
+ONE_AREA = ("price_trend", "segment_breakdown", "community_snapshot")     # without an area these pool both, or guess
+
+PLANNER_PROMPT = """You choose which tools answer a question about registered property sales in two Dubai \
+communities: EMAAR SOUTH and DUBAI CREEK HARBOUR. You never answer the question yourself.
+
+Tools:
+- compare_communities(months): both communities side by side, as totals for the period: number of sales, median price per sqft, off-plan share.
+- price_trend(area, months): month by month for ONE community: median price per sqft and number of sales.
+- compare_trends(months): the same month-by-month view for BOTH communities, side by side.
+- segment_breakdown(area, by, months, sort): ONE community's sales split by property_type (flat or villa), rooms (bedrooms), reg_type (off-plan or ready) or project_en (project). sort is txns (most sales first) or ppsf (highest price per sqft first).
+- community_snapshot(area): a general overview of ONE community.
+- notable_transactions(area, kind): individual sales, either the most recent or the largest. area may be null for both.
+- data_coverage(): what the data contains, its dates, its source and its limits.
+
+Rules:
+- Never combine the two communities into one figure. If no community is named, the question is about both: use a tool that shows both, or call a one-community tool once for each.
+- Set months only when the question gives a period. Otherwise null.
+- Use as few calls as the question needs. Set inputs a tool does not take to null."""
+
+
+def _nullable(schema):
+    return {"anyOf": [schema, {"type": "null"}]}
+
+
+PLAN_SCHEMA = {
+    "type": "object", "additionalProperties": False, "required": ["calls"],
+    "properties": {"calls": {"type": "array", "items": {
+        "type": "object", "additionalProperties": False,
+        "required": ["tool", "area", "by", "months", "sort", "kind"],
+        "properties": {
+            "tool": {"type": "string", "enum": list(TOOL_ARGS)},
+            "area": _nullable({"type": "string", "enum": ["EMAAR SOUTH", "DUBAI CREEK HARBOUR"]}),
+            "by": _nullable({"type": "string", "enum": ["property_type", "rooms", "reg_type", "project_en"]}),
+            "months": _nullable({"type": "integer"}),
+            "sort": _nullable({"type": "string", "enum": ["txns", "ppsf"]}),
+            "kind": _nullable({"type": "string", "enum": ["recent", "largest"]})}}}}}
+
+
+def pools(plan):
+    """True if a call would merge the two communities, or guess one, because no area was given."""
+    return any(name in ONE_AREA and not kw.get("area") for name, kw in plan)
+
+
+def llm_request(question, model=PLANNER_MODEL):
+    """The exact request the planner sends. evals/planner_test.py sends the same one."""
+    return dict(model=model, max_tokens=4000, system=PLANNER_PROMPT,
+                output_config={"effort": "low", "format": {"type": "json_schema", "schema": PLAN_SCHEMA}},
+                messages=[{"role": "user", "content": question}])
+
+
+def read_plan(r):
+    """The reply can open with a thinking block, so take the last text block, never content[0]."""
+    if r.stop_reason != "end_turn":
+        raise ValueError(f"no usable plan: {r.stop_reason}")
+    calls = json.loads([b.text for b in r.content if b.type == "text"][-1])["calls"]
+    plan = [(c["tool"], {k: c[k] for k in TOOL_ARGS[c["tool"]] if c.get(k) is not None}) for c in calls]
+    if not plan:
+        raise ValueError("empty plan")
+    return plan
+
+
 def plan_llm(question):
-    """Optional: let Claude pick tools. Falls back to rules on any failure."""
-    key = os.environ.get("ANTHROPIC_API_KEY")
-    if not key:
+    """Optional: let Claude pick tools. None (so the rules answer) on any failure, or if it would pool."""
+    if not os.environ.get("ANTHROPIC_API_KEY"):
         return None
     try:
         import anthropic
-        client = anthropic.Anthropic(api_key=key)
-        spec = ("Choose tools to answer a question about Dubai property transactions. "
-                "Tools: compare_communities(months), price_trend(area, months), "
-                "segment_breakdown(area, by=property_type|rooms|reg_type|project_en, months, sort=txns|ppsf), "
-                "community_snapshot(area), notable_transactions(area, kind=recent|largest), data_coverage(). "
-                "Areas: 'EMAAR SOUTH' or 'DUBAI CREEK HARBOUR'. "
-                "Reply ONLY with lines of the form tool|key=value,key=value")
-        r = client.messages.create(
-            model="claude-sonnet-5", max_tokens=200,
-            system=spec, messages=[{"role": "user", "content": question}])
-        plan = []
-        for line in r.content[0].text.strip().splitlines():
-            if "|" not in line:
-                continue
-            name, _, args = line.partition("|")
-            name = name.strip()
-            if name not in tools.TOOLS:
-                continue
-            kw = {}
-            for pair in args.split(","):
-                if "=" in pair:
-                    k, v = pair.split("=", 1)
-                    v = v.strip().strip("'\"")
-                    kw[k.strip()] = int(v) if v.isdigit() else (None if v in ("none", "None") else v)
-            plan.append((name, kw))
-        return plan or None
+        plan = read_plan(anthropic.Anthropic().messages.create(**llm_request(question)))
+        return None if pools(plan) else plan
     except Exception:
-        return None          # any failure → rules. The tool still works offline.
+        return None          # any failure → rules. ask() records it as a fallback, so it is never silent.
 
 
 # Spellings people actually type. Applied before refusals and planning alike.
@@ -157,6 +199,8 @@ def ask(question, planner="auto"):
         if plan is None:
             plan = plan_rules(question)
         s.update(planner="llm" if used_llm else "rules", chose=[name for name, _ in plan])
+        if planner != "rules" and not used_llm and os.environ.get("ANTHROPIC_API_KEY"):
+            s["fell_back"] = True        # Claude was asked and gave no usable plan
 
     results = []
     for name, kwargs in plan:

@@ -53,15 +53,21 @@ def outcome(a):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--split", choices=["dev", "holdout", "independent", "everyday", "real_user"])
+    ap.add_argument("--planner", choices=["rules", "llm"], default="rules",
+                    help="llm needs ANTHROPIC_API_KEY; the live site and summary.json use rules")
     args = ap.parse_args()
+    if args.planner == "llm" and not os.environ.get("ANTHROPIC_API_KEY"):
+        sys.exit("--planner llm needs ANTHROPIC_API_KEY. Without it every answer would come from the rules.")
 
     qs = [json.loads(l) for path in QUESTIONS for l in open(path) if l.strip()]
     if args.split:
         qs = [q for q in qs if q["split"] == args.split]
 
-    by_split, missed, over = {}, [], []
+    by_split, missed, over, fallbacks = {}, [], [], 0
     for q in qs:
-        got = outcome(ask(q["q"], planner="rules"))
+        a = ask(q["q"], planner=args.planner)
+        fallbacks += a["planner"] != args.planner
+        got = outcome(a)
         ok = bool(got & set(q["expect"]))
         s = by_split.setdefault(q["split"], [0, 0])
         s[0] += ok
@@ -76,7 +82,9 @@ def main():
         print(f"{split:<8} {ok}/{n}  ({ok / n:.0%})")
     print(f"missed refusals (answered when it should not): {len(missed)}")
     print(f"over-refusals / wrong tool:                    {len(over)}")
-    if not args.split:          # full run → the summary the web page and README quote
+    if args.planner == "llm":
+        print(f"answered by the rules instead of Claude:       {fallbacks}")
+    if not args.split and args.planner == "rules":          # full run → the summary the web page and README quote
         with open(os.path.join(ROOT, "evals", "summary.json"), "w") as f:
             json.dump({s: {"correct": ok, "total": n} for s, (ok, n) in by_split.items()}
                       | {"missed_refusals": len(missed), "over_refusals": len(over),

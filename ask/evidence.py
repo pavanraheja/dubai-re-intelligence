@@ -78,8 +78,9 @@ class Evidence:
         return "\n".join(out)
 
 
-def grade(rows_per_side, window, source, today=None):
-    """Confidence from sample size and staleness. No model opinion involved."""
+def grade(rows_per_side, window, source, today=None, data_ends=None):
+    """Confidence from sample size and staleness. No model opinion involved.
+    data_ends: when the whole extract ends. Asking about January does not make the data old."""
     ev = Evidence(rows=sum(rows_per_side), window=window, source=source)
     smallest = min(rows_per_side) if rows_per_side else 0
 
@@ -94,10 +95,11 @@ def grade(rows_per_side, window, source, today=None):
 
     if window:
         today = today or datetime.now()
-        age = (today - window[1]).days
+        data_ends = data_ends or window[1]
+        age = (today - data_ends).days
         if age > STALE_DAYS:
             ev.caveats.append(
-                f"data ends {window[1]:%b %Y}, {age} days old — treat as historic, not current")
+                f"data ends {data_ends:%b %Y}, {age} days old — treat as historic, not current")
             if ev.confidence == "HIGH":
                 ev.confidence = "MEDIUM"
     return ev

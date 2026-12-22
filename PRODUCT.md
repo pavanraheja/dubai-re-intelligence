@@ -93,6 +93,7 @@ Privacy: no IP or identifying data is logged, and visitors' questions are never 
 ## Decision log
 | Date | Decision | Basis |
 |---|---|---|
+| 22 Dec 2026 | Code reads the dates, not the planner. Year on year means the same dates a year earlier, or nothing | Rules ignored dates and Claude picked the wrong ones (incident 20). One reader fixes both, and it can be tested without a model. "Last 6 months" was labelled year on year (incident 21) |
 | 22 Dec 2026 | A model is the better planner; rules stay live for now. Claude Haiku 5.5 becomes the default of the optional planner. Refusals and numbers stay in code | 49 new questions, pass rule first: rules 31, Haiku 47, Sonnet 5.6 46, rules with Claude as backup 34. No missed refusals, no pooling. Claude turns dates into the wrong period, so dates come first |
 | 20 Dec 2026 | Trace every step, ask for a yes/no on each answer, group turns by a random page-visit ID, and check in code that a conversation kept its frame. Phoenix itself not adopted | The loop could mix up visitors who were on at the same time (incident 16). Phoenix is strongest on model calls, and the live site makes none; revisit if the Claude planner or writer is switched on |
 | 11 Dec 2026 | Presets become five investor objectives, each with resale evidence, an objective in plain words and what to watch; one definition shared by the conversation and the evidence view | "Sell later" was weighted one way in the conversation and could not be chosen in the evidence view (incident 15). An investor starts from an objective, not from weights |
@@ -129,7 +130,9 @@ Five rules decide the order, and they matter more than the scores:
 | Numeric-accuracy tests: reconcile answers against an independent calculation. The eval sets check routing and refusals, not that a median is right | 3 | 1 | 2 | 1 | ~½ day, $0 | **Now** (rule 1) |
 | Robust trend: Q1 vs Q3 medians with a bootstrap interval, instead of January vs September | 3 | 1 | 2 | 1 | ~½ day, $0 | **Done in the workbench** (30 Sep); still to apply to the Q&A trend view |
 | Learning loop on a schedule, so fewer logs are lost | 2 | – | 1 | 1 | ~1–2 hours, $0 | **Done** (20 Dec): collected every 20 minutes, [morning brief](docs/RUNBOOK.md#the-morning-brief). Still lost: any hour the owner's machine is asleep |
-| Tools take real dates ("Q3", "January to March"). Today every tool counts back from the end of the data, and the answer doesn't say the dates were not used | 3 | 1 | 2 | 1 | ~½ day, $0 | **Now** (rule 1); also needed before Claude plans live |
+| Tools take real dates ("Q3", "January to March"), read by code and shown with the answer | 3 | 1 | 2 | 1 | $0 | **Done** (22 Dec): 36/40 on first contact with unseen questions, then fixed |
+| Claude Haiku chooses the tool on the live site | 2 | 2 | 2 | 1 | ~$0.02 per 100 questions, ~1 s each; needs a key, a spending limit and a line telling visitors | **Owner's decision**: tested, not switched on |
+| Compare two periods ("Q1 vs Q2"). Today they show as one span, and the answer says so | 1 | 1 | 2 | 1 | ~½ day, $0 | **Next** |
 | LLM planner benchmarked against the rules, with the pass rule written first | 2 | 2 | 2 | 2 | $1.39 for the whole test; about $0.02 per 100 questions on Claude Haiku 5.5, measured | **Done** (22 Dec): [Haiku passes, 47 against 31 of 49](evals/planner/README.md). Switching it on live is a separate decision: it needs a key, a spending limit and about 1 s per question |
 | Nightly data pull and redeploy | 2 | 0 | 2 | 1 | ~½ day, $0 on free tiers | **Next** |
 | Historic data, so year-on-year becomes answerable | 1 | 1 | 3 | 3 | source and price unknown | **Spike** (rule 4) |

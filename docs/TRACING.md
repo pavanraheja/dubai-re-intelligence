@@ -12,22 +12,25 @@ python ask/tracing.py --decide "I have 4-5M, I need to sell in 3 years" "leave E
 ## A question
 
 ```
-ask: "price trend in both" · 41.6 ms
+ask: "price trend in both" · 27.6 ms
 ├─ refusal_gate     5.7 ms  refused=[]
-├─ planner          0.3 ms  planner="rules"  chose=["compare_trends"]
-└─ tool            35.5 ms  tool="compare_trends"  args={"months": 24}  rows=3974  confidence="HIGH"
+├─ planner          0.2 ms  planner="rules"  chose=["compare_trends"]
+├─ period           0.4 ms  
+└─ tool             6.6 ms  tool="compare_trends"  args={}  rows=3974  confidence="HIGH"
 ```
 
-Read it top to bottom: nothing was refused, the rules planner chose `compare_trends`, and the tool
+Read it top to bottom: nothing was refused, the rules planner chose `compare_trends`, no dates were
+named (the `period` line is empty; "April to June" shows `1 Apr – 30 Jun 2026` there), and the tool
 ran on every sale in the extract. If someone says the answer was wrong, you know where to look.
 
 ## A refusal
 
 ```
-ask: "Should I buy in Emaar South?" · 24.8 ms
-├─ refusal_gate     5.4 ms  refused=["advice question"]
-├─ planner          0.4 ms  planner="rules"  chose=["community_snapshot"]
-└─ tool            18.9 ms  tool="community_snapshot"  args={"area": "EMAAR SOUTH"}  rows=1150  confidence="HIGH"
+ask: "Should I buy in Emaar South?" · 22.8 ms
+├─ refusal_gate     5.3 ms  refused=["advice question"]
+├─ planner          0.3 ms  planner="rules"  chose=["community_snapshot"]
+├─ period           0.4 ms  
+└─ tool             5.6 ms  tool="community_snapshot"  args={"area": "EMAAR SOUTH"}  rows=1150  confidence="HIGH"
 ```
 
 The gate refused first. The planner still ran, because a refusal shows the closest numbers it has,

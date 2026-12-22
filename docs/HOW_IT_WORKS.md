@@ -85,11 +85,14 @@ evidence view links back, and both link to Ask.
 2. **Refusal gate** ([`ask/evidence.py`](../ask/evidence.py)): forward, causal, advice, out of
    scope, supply, unknown area. This runs **before** any planning, and nothing can override it.
 3. **Plan:** pick one of seven tools ([`ask/agent.py`](../ask/agent.py), rules by default).
-4. **Compute** ([`ask/tools.py`](../ask/tools.py)): pandas on the extract. Every result carries its
+4. **Read the dates** ([`ask/period.py`](../ask/period.py)): "April to June", "Q3", "since May", "last 6 months".
+   Code reads them, whichever planner ran, and the answer shows the period. Dates the data doesn't cover get
+   no answer, and dates it can't read are said, never ignored.
+5. **Compute** ([`ask/tools.py`](../ask/tools.py)): pandas on the extract. Every result carries its
    basis, caveats and a confidence grade (thin samples, unlike comparisons and stale data lower it).
-5. **Show:** sales counts lead for volume questions and price for price questions. A partial last
+6. **Show:** sales counts lead for volume questions and price for price questions. A partial last
    month is flagged.
-6. **Trace:** log one line with each step's inputs, result and time (nothing identifying), and ask
+7. **Trace:** log one line with each step's inputs, result and time (nothing identifying), and ask
    "Did this answer your question?". See [the trace of one question](TRACING.md).
 
 **Decide in the workbench** (`/decide` → `/api/converse`):
@@ -122,6 +125,7 @@ plain code. **Models may choose or phrase; they never produce a number and never
 |---|---|---|---|---|
 | **Refusal gate** | Stop questions the data can't support | Refuse or pass | **No**: rules only, always first | `ask/evidence.py` |
 | **Planner** | Choose which tool answers | Tool and arguments | Optional (Claude, constrained to known tools; falls back to rules). **Off on the live site** | `plan_rules` / `plan_llm` in `ask/agent.py` |
+| **Date reader** | Read the period a question asks for | The dates shown | **No** | `ask/period.py` |
 | **Tools** | Compute every figure | The numbers | **No** | `ask/tools.py` |
 | **Conversation layer** | Turn words into a decision frame; explain names; answer exit first | The frame | No: rules | `decide/converse.py` |
 | **Decision engine** | Rank, stress-test, list gaps | Ranking and confidence | **No** | `decide/engine.py` |
@@ -178,7 +182,7 @@ repo. [`AGENTS.md`](../AGENTS.md) is where an agent starts.
 |---|---|---|
 | **Refusal gate** | Questions the data can't support | `ask/evidence.py` |
 | **Evals**: 138 labelled questions in five sets | Wrong routing; missed refusals (must be 0) | [`evals/README.md`](../evals/README.md) |
-| **Unit tests**: 89 (ask 21, engine 15, conversation 26, tracing and loop 27) | Specific behaviours: never pool, never pick, every reply number comes from the engine, budgets always read | `ask/test_ask.py`, `decide/test_*.py`, `insights/test_loop.py` |
+| **Unit tests**: 103 (ask 21, dates 14, engine 15, conversation 26, tracing and loop 27) | Specific behaviours: never pool, never pick, every reply number comes from the engine, budgets always read | `ask/test_ask.py`, `decide/test_*.py`, `insights/test_loop.py` |
 | **Traces and votes** | Which step went wrong, and which answers people said didn't help | [`TRACING.md`](TRACING.md) |
 | **Learning loop** | What tests miss: rephrase chains, presentation misses, budgets that silently didn't apply, conversations that forgot something | [`REPLAY_SANDBOX.md`](REPLAY_SANDBOX.md) |
 | **Morning brief** | Problems nobody went looking for: each morning it names what failed or got a "No", with trace IDs and one next step | [`RUNBOOK.md`](RUNBOOK.md#the-morning-brief) |
@@ -187,7 +191,7 @@ repo. [`AGENTS.md`](../AGENTS.md) is where an agent starts.
 
 ## 9. What went wrong along the way
 
-19 incidents so far, each with how it was found, the fix and the guard it left:
+21 incidents so far, each with how it was found, the fix and the guard it left:
 [`INCIDENTS.md`](INCIDENTS.md). The ones that shaped the design:
 
 | What happened | What it changed |
@@ -199,6 +203,7 @@ repo. [`AGENTS.md`](../AGENTS.md) is where an agent starts.
 | **"2 mil" silently ignored**: the screen kept showing the old budget | Every budget read is echoed back; an unreadable number is said; the loop replays workbench turns |
 | Liquidity counted across a project's whole price range | Liquidity counted on in-budget sales only |
 | "Sell in 3 years" answered with a demand ranking | Exit answered first from resale evidence; one shared definition of each objective |
+| Dates in a question silently ignored; "last 6 months" labelled year on year | Code reads the dates and shows them; year on year means a year or nothing |
 | No price range in the evidence table; a slider labelled "undefined" | Price range (middle 80%) and in-budget share shown; scoring explained in [`SCORING.md`](SCORING.md) |
 
 ## 10. Systematic answers (FAQ)
@@ -245,13 +250,13 @@ Haiku 5.5 (measured 22 Dec).
 
 **Why rules and not a model for choosing the tool?** It was tested. On 49 new questions the rules got 31
 right and Claude Haiku 5.5 got 47, so the model is the better chooser. The live site still uses rules: the
-switch is a separate decision, and the tools should take real dates first. Refusals and numbers stay in
-code either way. See [`evals/planner/README.md`](../evals/planner/README.md).
+switch is a separate decision. The model's one weak spot was dates, so code now reads those too, along with
+the refusals and the numbers. See [`evals/planner/README.md`](../evals/planner/README.md).
 
 **How do you know it works?** First-contact scores, recorded before tuning: 34/40 on questions
 written by a model that never saw the code, and 18/30 on everyday phrasing. A new set on 22 Dec, scored on
 inputs as well as the tool: 31/49, with 12/12 refusals right. Real use found 9 of the
-19 incidents, which is why the learning loop exists.
+21 incidents, which is why the learning loop exists.
 
 **What would it take to add an area?** The engine is area-agnostic. Business Bay was scanned
 first, because 45% of its sales are resales or ready units (vs 6% here), which would make exit

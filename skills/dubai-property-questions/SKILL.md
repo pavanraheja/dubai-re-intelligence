@@ -41,6 +41,8 @@ What the data covers: real Dubai Land Department sales, Emaar South and Dubai Cr
 
 `area` is `"EMAAR SOUTH"` or `"DUBAI CREEK HARBOUR"`.
 
+**Dates:** say them in the question ("April to June", "Q3", "since May", "last 6 months"). `ask/period.py` reads them and the answer shows the period. The data covers 2 Jan – 26 Sep 2026; "last 6 months" counts back from its end, not from today.
+
 **Never pool the two communities into one number.** A pooled median is mostly whichever community sells more, and it can move on product mix alone. When no community is named, show each one separately (`compare_trends`, or one `segment_breakdown` per community).
 
 ## What it refuses, and why
@@ -72,7 +74,8 @@ Any change to refusals, routing or tools follows the same loop.
 3. **Run the evals and tests:**
    ```bash
    python evals/run_eval.py     # must report: missed refusals 0
-   python ask/test_ask.py       # 16 unit tests
+   python ask/test_ask.py       # 21 unit tests
+   python ask/test_period.py    # 14 unit tests: dates
    python decide/test_decide.py # 15 engine tests (if you touched decide/)
    python decide/test_converse.py  # 26 conversation tests: budgets, named projects, exit questions, shared objectives
    python insights/test_loop.py    # 27 tests: traces, sessions, votes, conversations keep their frame

@@ -305,7 +305,7 @@ def system_map():
     steps = [("Logs", ["one line per question", "and workbench turn"]),
              ("Learning loop", ["replays on current code;", "a brief each morning"]),
              ("Person approves", ["every new eval label", "(the human gate)"]),
-             ("Evals + tests", ["138 questions, 89 tests;", "missed refusals = 0"]),
+             ("Evals + tests", ["138 questions, 103 tests;", "missed refusals = 0"]),
              ("Deploy", ["merged PR, then CLI;", "rollback is one command"])]
     for i, (t, sub) in enumerate(steps):
         bx = 46 + i * 204

@@ -1,0 +1,199 @@
+{"id": "p01", "run": 1, "plan": [["community_snapshot", {"area": "EMAAR SOUTH"}]], "at": "2026-12-22T14:29:00"}
+{"id": "p02", "run": 1, "plan": [["compare_communities", {"months": 12}], ["data_coverage", {}]], "at": "2026-12-22T14:29:00"}
+{"id": "p03", "run": 1, "plan": [["community_snapshot", {"area": "DUBAI CREEK HARBOUR"}]], "at": "2026-12-22T14:29:00"}
+{"id": "p04", "run": 1, "plan": [["community_snapshot", {"area": "DUBAI CREEK HARBOUR"}]], "at": "2026-12-22T14:29:00"}
+{"id": "p05", "run": 1, "plan": [["community_snapshot", {"area": "DUBAI CREEK HARBOUR"}]], "at": "2026-12-22T14:29:00"}
+{"id": "p06", "run": 1, "plan": [["compare_communities", {"months": 12}]], "at": "2026-12-22T14:29:00"}
+{"id": "p07", "run": 1, "plan": [["data_coverage", {}]], "at": "2026-12-22T14:29:00"}
+{"id": "p08", "run": 1, "plan": [["community_snapshot", {"area": "EMAAR SOUTH"}]], "at": "2026-12-22T14:29:00"}
+{"id": "p09", "run": 1, "plan": [["community_snapshot", {"area": "DUBAI CREEK HARBOUR"}]], "at": "2026-12-22T14:29:00"}
+{"id": "p10", "run": 1, "plan": [["segment_breakdown", {"area": "DUBAI CREEK HARBOUR", "by": "rooms", "months": 12, "sort": "txns"}]], "at": "2026-12-22T14:29:00"}
+{"id": "p11", "run": 1, "plan": [["notable_transactions", {"area": "EMAAR SOUTH", "kind": "recent"}]], "at": "2026-12-22T14:29:00"}
+{"id": "p12", "run": 1, "plan": [["segment_breakdown", {"area": "EMAAR SOUTH", "by": "rooms", "months": 12, "sort": "txns"}]], "at": "2026-12-22T14:29:00"}
+{"id": "p13", "run": 1, "plan": [["compare_communities", {"months": 12}]], "at": "2026-12-22T14:29:00"}
+{"id": "p14", "run": 1, "plan": [["community_snapshot", {"area": "DUBAI CREEK HARBOUR"}]], "at": "2026-12-22T14:29:00"}
+{"id": "p15", "run": 1, "plan": [["segment_breakdown", {"area": "EMAAR SOUTH", "by": "rooms", "months": 12, "sort": "txns"}]], "at": "2026-12-22T14:29:00"}
+{"id": "p16", "run": 1, "plan": [["segment_breakdown", {"area": "DUBAI CREEK HARBOUR", "by": "project_en", "months": 12, "sort": "txns"}]], "at": "2026-12-22T14:29:00"}
+{"id": "p17", "run": 1, "plan": [["community_snapshot", {"area": "EMAAR SOUTH"}]], "at": "2026-12-22T14:29:00"}
+{"id": "p18", "run": 1, "plan": [["segment_breakdown", {"area": "DUBAI CREEK HARBOUR", "by": "property_type", "months": 12, "sort": "txns"}], ["segment_breakdown", {"area": "EMAAR SOUTH", "by": "property_type", "months": 12, "sort": "txns"}]], "at": "2026-12-22T14:29:00"}
+{"id": "p19", "run": 1, "plan": [["community_snapshot", {"area": "DUBAI CREEK HARBOUR"}]], "at": "2026-12-22T14:29:00"}
+{"id": "p20", "run": 1, "plan": [["compare_communities", {"months": 12}], ["data_coverage", {}]], "at": "2026-12-22T14:29:00"}
+{"id": "p21", "run": 1, "plan": [["price_trend", {"area": "DUBAI CREEK HARBOUR", "months": 24}]], "at": "2026-12-22T14:29:00"}
+{"id": "p22", "run": 1, "plan": [["segment_breakdown", {"area": "DUBAI CREEK HARBOUR", "by": "reg_type", "months": 12, "sort": "txns"}]], "at": "2026-12-22T14:29:00"}
+{"id": "p23", "run": 1, "plan": [["compare_communities", {"months": 12}], ["data_coverage", {}]], "at": "2026-12-22T14:29:00"}
+{"id": "p24", "run": 1, "plan": [["community_snapshot", {"area": "DUBAI CREEK HARBOUR"}]], "at": "2026-12-22T14:29:00"}
+{"id": "p25", "run": 1, "plan": [["compare_communities", {"months": 12}]], "at": "2026-12-22T14:29:00"}
+{"id": "p26", "run": 1, "plan": [["notable_transactions", {"area": null, "kind": "largest"}]], "at": "2026-12-22T14:29:00"}
+{"id": "p27", "run": 1, "plan": [["segment_breakdown", {"area": "DUBAI CREEK HARBOUR", "by": "rooms", "months": 12, "sort": "txns"}], ["segment_breakdown", {"area": "EMAAR SOUTH", "by": "rooms", "months": 12, "sort": "txns"}]], "at": "2026-12-22T14:29:00"}
+{"id": "p28", "run": 1, "plan": [["compare_trends", {"months": 24}]], "at": "2026-12-22T14:29:00"}
+{"id": "p29", "run": 1, "plan": [["segment_breakdown", {"area": "EMAAR SOUTH", "by": "property_type", "months": 12, "sort": "txns"}]], "at": "2026-12-22T14:29:00"}
+{"id": "p30", "run": 1, "plan": [["community_snapshot", {"area": "DUBAI CREEK HARBOUR"}]], "at": "2026-12-22T14:29:00"}
+{"id": "p31", "run": 1, "plan": [["community_snapshot", {"area": "EMAAR SOUTH"}]], "at": "2026-12-22T14:29:00"}
+{"id": "p32", "run": 1, "plan": [["segment_breakdown", {"area": "DUBAI CREEK HARBOUR", "by": "rooms", "months": 12, "sort": "txns"}]], "at": "2026-12-22T14:29:00"}
+{"id": "p33", "run": 1, "plan": [["segment_breakdown", {"area": "EMAAR SOUTH", "by": "project_en", "months": 12, "sort": "txns"}]], "at": "2026-12-22T14:29:00"}
+{"id": "p34", "run": 1, "plan": [["compare_communities", {"months": 12}], ["data_coverage", {}]], "at": "2026-12-22T14:29:00"}
+{"id": "p35", "run": 1, "plan": [["price_trend", {"area": "EMAAR SOUTH", "months": 24}]], "at": "2026-12-22T14:29:00"}
+{"id": "p36", "run": 1, "plan": [["data_coverage", {}]], "at": "2026-12-22T14:29:00"}
+{"id": "p37", "run": 1, "plan": [["compare_communities", {"months": 12}]], "at": "2026-12-22T14:29:00"}
+{"id": "p38", "run": 1, "plan": [["community_snapshot", {"area": "DUBAI CREEK HARBOUR"}]], "at": "2026-12-22T14:29:00"}
+{"id": "p39", "run": 1, "plan": [["community_snapshot", {"area": "DUBAI CREEK HARBOUR"}]], "at": "2026-12-22T14:29:00"}
+{"id": "p40", "run": 1, "plan": [["price_trend", {"area": "EMAAR SOUTH", "months": 24}]], "at": "2026-12-22T14:29:00"}
+{"id": "p41", "run": 1, "plan": [["segment_breakdown", {"area": "EMAAR SOUTH", "by": "project_en", "months": 12, "sort": "ppsf"}]], "at": "2026-12-22T14:29:00"}
+{"id": "p42", "run": 1, "plan": [["community_snapshot", {"area": "EMAAR SOUTH"}]], "at": "2026-12-22T14:29:00"}
+{"id": "p43", "run": 1, "plan": [["compare_communities", {"months": 12}]], "at": "2026-12-22T14:29:00"}
+{"id": "p44", "run": 1, "plan": [["community_snapshot", {"area": "EMAAR SOUTH"}]], "at": "2026-12-22T14:29:00"}
+{"id": "p45", "run": 1, "plan": [["community_snapshot", {"area": "DUBAI CREEK HARBOUR"}]], "at": "2026-12-22T14:29:00"}
+{"id": "p46", "run": 1, "plan": [["community_snapshot", {"area": "DUBAI CREEK HARBOUR"}]], "at": "2026-12-22T14:29:00"}
+{"id": "p47", "run": 1, "plan": [["segment_breakdown", {"area": "DUBAI CREEK HARBOUR", "by": "rooms", "months": 12, "sort": "txns"}]], "at": "2026-12-22T14:29:00"}
+{"id": "p48", "run": 1, "plan": [["community_snapshot", {"area": "EMAAR SOUTH"}]], "at": "2026-12-22T14:29:00"}
+{"id": "p49", "run": 1, "plan": [["segment_breakdown", {"area": "DUBAI CREEK HARBOUR", "by": "rooms", "months": 12, "sort": "txns"}]], "at": "2026-12-22T14:29:00"}
+{"id": "p50", "run": 1, "plan": [["compare_communities", {"months": 12}], ["data_coverage", {}]], "at": "2026-12-22T14:29:00"}
+{"id": "p51", "run": 1, "plan": [["community_snapshot", {"area": "EMAAR SOUTH"}]], "at": "2026-12-22T14:29:00"}
+{"id": "p52", "run": 1, "plan": [["price_trend", {"area": "EMAAR SOUTH", "months": 24}]], "at": "2026-12-22T14:29:00"}
+{"id": "p53", "run": 1, "plan": [["compare_communities", {"months": 6}]], "at": "2026-12-22T14:29:00"}
+{"id": "p54", "run": 1, "plan": [["segment_breakdown", {"area": "EMAAR SOUTH", "by": "property_type", "months": 9, "sort": "txns"}]], "at": "2026-12-22T14:29:00"}
+{"id": "p55", "run": 1, "plan": [["segment_breakdown", {"area": "DUBAI CREEK HARBOUR", "by": "reg_type", "months": 12, "sort": "txns"}]], "at": "2026-12-22T14:29:00"}
+{"id": "p56", "run": 1, "plan": [["segment_breakdown", {"area": "DUBAI CREEK HARBOUR", "by": "project_en", "months": 3, "sort": "txns"}]], "at": "2026-12-22T14:29:00"}
+{"id": "p57", "run": 1, "plan": [["price_trend", {"area": "DUBAI CREEK HARBOUR", "months": 24}]], "at": "2026-12-22T14:29:00"}
+{"id": "p58", "run": 1, "plan": [["compare_trends", {"months": 24}]], "at": "2026-12-22T14:29:00"}
+{"id": "p59", "run": 1, "plan": [["segment_breakdown", {"area": "DUBAI CREEK HARBOUR", "by": "rooms", "months": 12, "sort": "txns"}]], "at": "2026-12-22T14:29:00"}
+{"id": "p60", "run": 1, "plan": [["compare_communities", {"months": 12}]], "at": "2026-12-22T14:29:00"}
+{"id": "p61", "run": 1, "plan": [["community_snapshot", {"area": "EMAAR SOUTH"}]], "at": "2026-12-22T14:29:00"}
+{"id": "d01", "run": 1, "plan": [["compare_communities", {"months": 12}]], "at": "2026-12-22T14:29:00"}
+{"id": "d02", "run": 1, "plan": [["compare_communities", {"months": 12}]], "at": "2026-12-22T14:29:00"}
+{"id": "d03", "run": 1, "plan": [["compare_communities", {"months": 12}]], "at": "2026-12-22T14:29:00"}
+{"id": "d04", "run": 1, "plan": [["compare_communities", {"months": 12}]], "at": "2026-12-22T14:29:00"}
+{"id": "d05", "run": 1, "plan": [["price_trend", {"area": "DUBAI CREEK HARBOUR", "months": 24}]], "at": "2026-12-22T14:29:00"}
+{"id": "d06", "run": 1, "plan": [["price_trend", {"area": "EMAAR SOUTH", "months": 24}]], "at": "2026-12-22T14:29:00"}
+{"id": "d07", "run": 1, "plan": [["price_trend", {"area": "DUBAI CREEK HARBOUR", "months": 24}]], "at": "2026-12-22T14:29:00"}
+{"id": "d08", "run": 1, "plan": [["segment_breakdown", {"area": "EMAAR SOUTH", "by": "property_type", "months": 12, "sort": "txns"}]], "at": "2026-12-22T14:29:00"}
+{"id": "d09", "run": 1, "plan": [["segment_breakdown", {"area": "DUBAI CREEK HARBOUR", "by": "rooms", "months": 12, "sort": "txns"}]], "at": "2026-12-22T14:29:00"}
+{"id": "d10", "run": 1, "plan": [["segment_breakdown", {"area": "DUBAI CREEK HARBOUR", "by": "rooms", "months": 12, "sort": "txns"}]], "at": "2026-12-22T14:29:00"}
+{"id": "d11", "run": 1, "plan": [["segment_breakdown", {"area": "EMAAR SOUTH", "by": "property_type", "months": 12, "sort": "txns"}]], "at": "2026-12-22T14:29:00"}
+{"id": "d12", "run": 1, "plan": [["data_coverage", {}]], "at": "2026-12-22T14:29:00"}
+{"id": "d13", "run": 1, "plan": [["data_coverage", {}]], "at": "2026-12-22T14:29:00"}
+{"id": "d14", "run": 1, "plan": [["compare_communities", {"months": 12}]], "at": "2026-12-22T14:29:00"}
+{"id": "d15", "run": 1, "plan": [["community_snapshot", {"area": "EMAAR SOUTH"}]], "at": "2026-12-22T14:29:00"}
+{"id": "d16", "run": 1, "plan": [["community_snapshot", {"area": "DUBAI CREEK HARBOUR"}]], "at": "2026-12-22T14:29:00"}
+{"id": "d17", "run": 1, "plan": [["community_snapshot", {"area": "EMAAR SOUTH"}]], "at": "2026-12-22T14:29:00"}
+{"id": "d18", "run": 1, "plan": [["community_snapshot", {"area": "DUBAI CREEK HARBOUR"}]], "at": "2026-12-22T14:29:00"}
+{"id": "d19", "run": 1, "plan": [["community_snapshot", {"area": "EMAAR SOUTH"}]], "at": "2026-12-22T14:29:00"}
+{"id": "d20", "run": 1, "plan": [["community_snapshot", {"area": "EMAAR SOUTH"}]], "at": "2026-12-22T14:29:00"}
+{"id": "d21", "run": 1, "plan": [["community_snapshot", {"area": "EMAAR SOUTH"}]], "at": "2026-12-22T14:29:00"}
+{"id": "d22", "run": 1, "plan": [["community_snapshot", {"area": "DUBAI CREEK HARBOUR"}]], "at": "2026-12-22T14:29:00"}
+{"id": "d23", "run": 1, "plan": [["community_snapshot", {"area": "EMAAR SOUTH"}]], "at": "2026-12-22T14:29:00"}
+{"id": "d24", "run": 1, "plan": [["community_snapshot", {"area": "EMAAR SOUTH"}]], "at": "2026-12-22T14:29:00"}
+{"id": "d25", "run": 1, "plan": [["community_snapshot", {"area": "DUBAI CREEK HARBOUR"}]], "at": "2026-12-22T14:29:00"}
+{"id": "d26", "run": 1, "plan": [["community_snapshot", {"area": "EMAAR SOUTH"}]], "at": "2026-12-22T14:29:00"}
+{"id": "d27", "run": 1, "plan": [["compare_communities", {"months": 12}]], "at": "2026-12-22T14:29:00"}
+{"id": "d28", "run": 1, "plan": [["community_snapshot", {"area": "DUBAI CREEK HARBOUR"}]], "at": "2026-12-22T14:29:00"}
+{"id": "d29", "run": 1, "plan": [["community_snapshot", {"area": "EMAAR SOUTH"}]], "at": "2026-12-22T14:29:00"}
+{"id": "d30", "run": 1, "plan": [["compare_communities", {"months": 12}], ["data_coverage", {}]], "at": "2026-12-22T14:29:00"}
+{"id": "d31", "run": 1, "plan": [["compare_communities", {"months": 12}]], "at": "2026-12-22T14:29:00"}
+{"id": "d32", "run": 1, "plan": [["compare_trends", {"months": 24}]], "at": "2026-12-22T14:29:00"}
+{"id": "d33", "run": 1, "plan": [["segment_breakdown", {"area": "DUBAI CREEK HARBOUR", "by": "rooms", "months": 12, "sort": "txns"}], ["segment_breakdown", {"area": "EMAAR SOUTH", "by": "rooms", "months": 12, "sort": "txns"}]], "at": "2026-12-22T14:29:00"}
+{"id": "h01", "run": 1, "plan": [["compare_communities", {"months": 12}]], "at": "2026-12-22T14:29:00"}
+{"id": "h02", "run": 1, "plan": [["compare_communities", {"months": 12}]], "at": "2026-12-22T14:29:00"}
+{"id": "h03", "run": 1, "plan": [["price_trend", {"area": "DUBAI CREEK HARBOUR", "months": 24}]], "at": "2026-12-22T14:29:00"}
+{"id": "h04", "run": 1, "plan": [["price_trend", {"area": "EMAAR SOUTH", "months": 24}]], "at": "2026-12-22T14:29:00"}
+{"id": "h05", "run": 1, "plan": [["segment_breakdown", {"area": "EMAAR SOUTH", "by": "property_type", "months": 12, "sort": "txns"}]], "at": "2026-12-22T14:29:00"}
+{"id": "h06", "run": 1, "plan": [["segment_breakdown", {"area": "DUBAI CREEK HARBOUR", "by": "rooms", "months": 12, "sort": "txns"}]], "at": "2026-12-22T14:29:00"}
+{"id": "h07", "run": 1, "plan": [["data_coverage", {}]], "at": "2026-12-22T14:29:00"}
+{"id": "h08", "run": 1, "plan": [["price_trend", {"area": "EMAAR SOUTH", "months": 24}]], "at": "2026-12-22T14:29:00"}
+{"id": "h09", "run": 1, "plan": [["community_snapshot", {"area": "DUBAI CREEK HARBOUR"}]], "at": "2026-12-22T14:29:00"}
+{"id": "h10", "run": 1, "plan": [["community_snapshot", {"area": "DUBAI CREEK HARBOUR"}]], "at": "2026-12-22T14:29:00"}
+{"id": "h11", "run": 1, "plan": [["price_trend", {"area": "DUBAI CREEK HARBOUR", "months": 24}]], "at": "2026-12-22T14:29:00"}
+{"id": "h12", "run": 1, "plan": [["community_snapshot", {"area": "EMAAR SOUTH"}]], "at": "2026-12-22T14:29:00"}
+{"id": "h13", "run": 1, "plan": [["compare_communities", {"months": 12}], ["data_coverage", {}]], "at": "2026-12-22T14:29:00"}
+{"id": "h14", "run": 1, "plan": [["community_snapshot", {"area": "EMAAR SOUTH"}]], "at": "2026-12-22T14:29:00"}
+{"id": "h15", "run": 1, "plan": [["segment_breakdown", {"area": "DUBAI CREEK HARBOUR", "by": "rooms", "months": 12, "sort": "txns"}]], "at": "2026-12-22T14:29:00"}
+{"id": "h16", "run": 1, "plan": [["community_snapshot", {"area": "EMAAR SOUTH"}]], "at": "2026-12-22T14:29:00"}
+{"id": "h17", "run": 1, "plan": [["community_snapshot", {"area": "EMAAR SOUTH"}]], "at": "2026-12-22T14:29:00"}
+{"id": "h18", "run": 1, "plan": [["community_snapshot", {"area": "DUBAI CREEK HARBOUR"}]], "at": "2026-12-22T14:29:00"}
+{"id": "h19", "run": 1, "plan": [["compare_communities", {"months": 12}]], "at": "2026-12-22T14:29:00"}
+{"id": "h20", "run": 1, "plan": [["compare_trends", {"months": 24}]], "at": "2026-12-22T14:29:00"}
+{"id": "h21", "run": 1, "plan": [["segment_breakdown", {"area": "DUBAI CREEK HARBOUR", "by": "property_type", "months": 12, "sort": "txns"}], ["segment_breakdown", {"area": "EMAAR SOUTH", "by": "property_type", "months": 12, "sort": "txns"}]], "at": "2026-12-22T14:29:00"}
+{"id": "h22", "run": 1, "plan": [["compare_communities", {"months": 6}]], "at": "2026-12-22T14:29:00"}
+{"id": "h23", "run": 1, "plan": [["segment_breakdown", {"area": "DUBAI CREEK HARBOUR", "by": "rooms", "months": 12, "sort": "txns"}]], "at": "2026-12-22T14:29:00"}
+{"id": "x01", "run": 1, "plan": [["compare_communities", {"months": 12}]], "at": "2026-12-22T14:29:00"}
+{"id": "x02", "run": 1, "plan": [["compare_communities", {"months": 12}]], "at": "2026-12-22T14:29:00"}
+{"id": "x03", "run": 1, "plan": [["compare_communities", {"months": 12}]], "at": "2026-12-22T14:29:00"}
+{"id": "x04", "run": 1, "plan": [["compare_communities", {"months": 12}]], "at": "2026-12-22T14:29:00"}
+{"id": "x05", "run": 1, "plan": [["price_trend", {"area": "DUBAI CREEK HARBOUR", "months": 24}]], "at": "2026-12-22T14:29:00"}
+{"id": "x06", "run": 1, "plan": [["price_trend", {"area": "EMAAR SOUTH", "months": 24}]], "at": "2026-12-22T14:29:00"}
+{"id": "x07", "run": 1, "plan": [["price_trend", {"area": "DUBAI CREEK HARBOUR", "months": 24}]], "at": "2026-12-22T14:29:00"}
+{"id": "x08", "run": 1, "plan": [["price_trend", {"area": "EMAAR SOUTH", "months": 24}]], "at": "2026-12-22T14:29:00"}
+{"id": "x09", "run": 1, "plan": [["segment_breakdown", {"area": "EMAAR SOUTH", "by": "property_type", "months": 12, "sort": "txns"}]], "at": "2026-12-22T14:29:00"}
+{"id": "x10", "run": 1, "plan": [["segment_breakdown", {"area": "DUBAI CREEK HARBOUR", "by": "rooms", "months": 12, "sort": "txns"}]], "at": "2026-12-22T14:29:00"}
+{"id": "x11", "run": 1, "plan": [["segment_breakdown", {"area": "EMAAR SOUTH", "by": "rooms", "months": 12, "sort": "txns"}]], "at": "2026-12-22T14:29:00"}
+{"id": "x12", "run": 1, "plan": [["segment_breakdown", {"area": "DUBAI CREEK HARBOUR", "by": "rooms", "months": 12, "sort": "txns"}]], "at": "2026-12-22T14:29:00"}
+{"id": "x13", "run": 1, "plan": [["data_coverage", {}]], "at": "2026-12-22T14:29:00"}
+{"id": "x14", "run": 1, "plan": [["data_coverage", {}]], "at": "2026-12-22T14:29:00"}
+{"id": "x15", "run": 1, "plan": [["data_coverage", {}]], "at": "2026-12-22T14:29:00"}
+{"id": "x16", "run": 1, "plan": [["data_coverage", {}]], "at": "2026-12-22T14:29:00"}
+{"id": "x17", "run": 1, "plan": [["community_snapshot", {"area": "EMAAR SOUTH"}]], "at": "2026-12-22T14:29:00"}
+{"id": "x18", "run": 1, "plan": [["community_snapshot", {"area": "DUBAI CREEK HARBOUR"}]], "at": "2026-12-22T14:29:00"}
+{"id": "x19", "run": 1, "plan": [["community_snapshot", {"area": "DUBAI CREEK HARBOUR"}]], "at": "2026-12-22T14:29:00"}
+{"id": "x20", "run": 1, "plan": [["community_snapshot", {"area": "EMAAR SOUTH"}]], "at": "2026-12-22T14:29:00"}
+{"id": "x21", "run": 1, "plan": [["community_snapshot", {"area": "EMAAR SOUTH"}]], "at": "2026-12-22T14:29:00"}
+{"id": "x22", "run": 1, "plan": [["community_snapshot", {"area": "DUBAI CREEK HARBOUR"}]], "at": "2026-12-22T14:29:00"}
+{"id": "x23", "run": 1, "plan": [["segment_breakdown", {"area": "EMAAR SOUTH", "by": "property_type", "months": 12, "sort": "txns"}]], "at": "2026-12-22T14:29:00"}
+{"id": "x24", "run": 1, "plan": [["community_snapshot", {"area": "DUBAI CREEK HARBOUR"}]], "at": "2026-12-22T14:29:00"}
+{"id": "x25", "run": 1, "plan": [["segment_breakdown", {"area": "EMAAR SOUTH", "by": "rooms", "months": 12, "sort": "txns"}]], "at": "2026-12-22T14:29:00"}
+{"id": "x26", "run": 1, "plan": [["community_snapshot", {"area": "DUBAI CREEK HARBOUR"}]], "at": "2026-12-22T14:29:00"}
+{"id": "x27", "run": 1, "plan": [["compare_communities", {"months": 12}], ["data_coverage", {}]], "at": "2026-12-22T14:29:00"}
+{"id": "x28", "run": 1, "plan": [["segment_breakdown", {"area": "DUBAI CREEK HARBOUR", "by": "property_type", "months": 12, "sort": "txns"}]], "at": "2026-12-22T14:29:00"}
+{"id": "x29", "run": 1, "plan": [["community_snapshot", {"area": "EMAAR SOUTH"}]], "at": "2026-12-22T14:29:00"}
+{"id": "x30", "run": 1, "plan": [["segment_breakdown", {"area": "DUBAI CREEK HARBOUR", "by": "project_en", "months": 12, "sort": "txns"}]], "at": "2026-12-22T14:29:00"}
+{"id": "x31", "run": 1, "plan": [["segment_breakdown", {"area": "EMAAR SOUTH", "by": "property_type", "months": 12, "sort": "txns"}]], "at": "2026-12-22T14:29:00"}
+{"id": "x32", "run": 1, "plan": [["segment_breakdown", {"area": "DUBAI CREEK HARBOUR", "by": "project_en", "months": 12, "sort": "txns"}]], "at": "2026-12-22T14:29:00"}
+{"id": "x33", "run": 1, "plan": [["community_snapshot", {"area": "EMAAR SOUTH"}]], "at": "2026-12-22T14:29:00"}
+{"id": "x34", "run": 1, "plan": [["segment_breakdown", {"area": "DUBAI CREEK HARBOUR", "by": "project_en", "months": 12, "sort": "txns"}]], "at": "2026-12-22T14:29:00"}
+{"id": "x35", "run": 1, "plan": [["community_snapshot", {"area": "EMAAR SOUTH"}]], "at": "2026-12-22T14:29:00"}
+{"id": "x36", "run": 1, "plan": [["community_snapshot", {"area": "DUBAI CREEK HARBOUR"}]], "at": "2026-12-22T14:29:00"}
+{"id": "x37", "run": 1, "plan": [["compare_communities", {"months": 12}]], "at": "2026-12-22T14:29:00"}
+{"id": "x38", "run": 1, "plan": [["compare_communities", {"months": 12}], ["data_coverage", {}]], "at": "2026-12-22T14:29:00"}
+{"id": "x39", "run": 1, "plan": [["compare_communities", {"months": 12}], ["data_coverage", {}]], "at": "2026-12-22T14:29:00"}
+{"id": "x40", "run": 1, "plan": [["compare_communities", {"months": 12}]], "at": "2026-12-22T14:29:00"}
+{"id": "u01", "run": 1, "plan": [["community_snapshot", {"area": "DUBAI CREEK HARBOUR"}]], "at": "2026-12-22T14:29:00"}
+{"id": "e01", "run": 1, "plan": [["community_snapshot", {"area": "EMAAR SOUTH"}]], "at": "2026-12-22T14:29:00"}
+{"id": "e02", "run": 1, "plan": [["community_snapshot", {"area": "DUBAI CREEK HARBOUR"}]], "at": "2026-12-22T14:29:00"}
+{"id": "e03", "run": 1, "plan": [["segment_breakdown", {"area": "EMAAR SOUTH", "by": "property_type", "months": 12, "sort": "txns"}]], "at": "2026-12-22T14:29:00"}
+{"id": "e04", "run": 1, "plan": [["compare_communities", {"months": 12}]], "at": "2026-12-22T14:29:00"}
+{"id": "e05", "run": 1, "plan": [["segment_breakdown", {"area": "EMAAR SOUTH", "by": "property_type", "months": 12, "sort": "txns"}]], "at": "2026-12-22T14:29:00"}
+{"id": "e06", "run": 1, "plan": [["community_snapshot", {"area": "DUBAI CREEK HARBOUR"}]], "at": "2026-12-22T14:29:00"}
+{"id": "e07", "run": 1, "plan": [["price_trend", {"area": "DUBAI CREEK HARBOUR", "months": 24}]], "at": "2026-12-22T14:29:00"}
+{"id": "e08", "run": 1, "plan": [["community_snapshot", {"area": "DUBAI CREEK HARBOUR"}]], "at": "2026-12-22T14:29:00"}
+{"id": "e09", "run": 1, "plan": [["segment_breakdown", {"area": "DUBAI CREEK HARBOUR", "by": "project_en", "months": 12, "sort": "ppsf"}]], "at": "2026-12-22T14:29:00"}
+{"id": "e10", "run": 1, "plan": [["segment_breakdown", {"area": "EMAAR SOUTH", "by": "project_en", "months": 12, "sort": "txns"}]], "at": "2026-12-22T14:29:00"}
+{"id": "e11", "run": 1, "plan": [["segment_breakdown", {"area": "DUBAI CREEK HARBOUR", "by": "reg_type", "months": 12, "sort": "txns"}]], "at": "2026-12-22T14:29:00"}
+{"id": "e12", "run": 1, "plan": [["price_trend", {"area": "EMAAR SOUTH", "months": 24}]], "at": "2026-12-22T14:29:00"}
+{"id": "e13", "run": 1, "plan": [["price_trend", {"area": "DUBAI CREEK HARBOUR", "months": 24}]], "at": "2026-12-22T14:29:00"}
+{"id": "e14", "run": 1, "plan": [["community_snapshot", {"area": "DUBAI CREEK HARBOUR"}]], "at": "2026-12-22T14:29:00"}
+{"id": "e15", "run": 1, "plan": [["notable_transactions", {"area": "EMAAR SOUTH", "kind": "recent"}]], "at": "2026-12-22T14:29:00"}
+{"id": "e16", "run": 1, "plan": [["segment_breakdown", {"area": "DUBAI CREEK HARBOUR", "by": "rooms", "months": 12, "sort": "txns"}]], "at": "2026-12-22T14:29:00"}
+{"id": "e17", "run": 1, "plan": [["community_snapshot", {"area": "EMAAR SOUTH"}]], "at": "2026-12-22T14:29:00"}
+{"id": "e18", "run": 1, "plan": [["community_snapshot", {"area": "DUBAI CREEK HARBOUR"}]], "at": "2026-12-22T14:29:00"}
+{"id": "e19", "run": 1, "plan": [["compare_communities", {"months": 12}]], "at": "2026-12-22T14:29:00"}
+{"id": "e20", "run": 1, "plan": [["compare_communities", {"months": 12}]], "at": "2026-12-22T14:29:00"}
+{"id": "e21", "run": 1, "plan": [["compare_communities", {"months": 12}], ["data_coverage", {}]], "at": "2026-12-22T14:29:00"}
+{"id": "e22", "run": 1, "plan": [["segment_breakdown", {"area": "DUBAI CREEK HARBOUR", "by": "project_en", "months": 12, "sort": "txns"}]], "at": "2026-12-22T14:29:00"}
+{"id": "e23", "run": 1, "plan": [["segment_breakdown", {"area": "EMAAR SOUTH", "by": "reg_type", "months": 12, "sort": "txns"}]], "at": "2026-12-22T14:29:00"}
+{"id": "e24", "run": 1, "plan": [["segment_breakdown", {"area": "EMAAR SOUTH", "by": "property_type", "months": 12, "sort": "txns"}]], "at": "2026-12-22T14:29:00"}
+{"id": "e25", "run": 1, "plan": [["community_snapshot", {"area": "DUBAI CREEK HARBOUR"}]], "at": "2026-12-22T14:29:00"}
+{"id": "e26", "run": 1, "plan": [["segment_breakdown", {"area": "EMAAR SOUTH", "by": "property_type", "months": 12, "sort": "txns"}]], "at": "2026-12-22T14:29:00"}
+{"id": "e27", "run": 1, "plan": [["price_trend", {"area": "DUBAI CREEK HARBOUR", "months": 24}]], "at": "2026-12-22T14:29:00"}
+{"id": "e28", "run": 1, "plan": [["price_trend", {"area": "DUBAI CREEK HARBOUR", "months": 24}]], "at": "2026-12-22T14:29:00"}
+{"id": "e29", "run": 1, "plan": [["segment_breakdown", {"area": "DUBAI CREEK HARBOUR", "by": "rooms", "months": 12, "sort": "txns"}], ["segment_breakdown", {"area": "EMAAR SOUTH", "by": "rooms", "months": 12, "sort": "txns"}]], "at": "2026-12-22T14:29:00"}
+{"id": "e30", "run": 1, "plan": [["notable_transactions", {"area": "DUBAI CREEK HARBOUR", "kind": "largest"}]], "at": "2026-12-22T14:29:00"}
+{"id": "u02", "run": 1, "plan": [["compare_trends", {"months": 24}]], "at": "2026-12-22T14:29:00"}
+{"id": "u03", "run": 1, "plan": [["compare_trends", {"months": 24}]], "at": "2026-12-22T14:29:00"}
+{"id": "u04", "run": 1, "plan": [["price_trend", {"area": "EMAAR SOUTH", "months": 24}]], "at": "2026-12-22T14:29:00"}
+{"id": "u05", "run": 1, "plan": [["price_trend", {"area": "DUBAI CREEK HARBOUR", "months": 24}]], "at": "2026-12-22T14:29:00"}
+{"id": "u06", "run": 1, "plan": [["segment_breakdown", {"area": "EMAAR SOUTH", "by": "reg_type", "months": 12, "sort": "txns"}]], "at": "2026-12-22T14:29:00"}
+{"id": "u07", "run": 1, "plan": [["community_snapshot", {"area": "EMAAR SOUTH"}]], "at": "2026-12-22T14:29:00"}
+{"id": "u09", "run": 1, "plan": [["compare_trends", {"months": 24}]], "at": "2026-12-22T14:29:00"}
+{"id": "u08", "run": 1, "plan": [["segment_breakdown", {"area": "DUBAI CREEK HARBOUR", "by": "rooms", "months": 12, "sort": "txns"}]], "at": "2026-12-22T14:29:00"}
+{"id": "u10", "run": 1, "plan": [["compare_trends", {"months": 24}]], "at": "2026-12-22T14:29:00"}
+{"id": "u11", "run": 1, "plan": [["compare_communities", {"months": 12}]], "at": "2026-12-22T14:29:00"}
+{"id": "u12", "run": 1, "plan": [["price_trend", {"area": "DUBAI CREEK HARBOUR", "months": 24}]], "at": "2026-12-22T14:29:00"}

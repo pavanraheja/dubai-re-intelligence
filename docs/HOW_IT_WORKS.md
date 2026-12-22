@@ -178,7 +178,7 @@ repo. [`AGENTS.md`](../AGENTS.md) is where an agent starts.
 |---|---|---|
 | **Refusal gate** | Questions the data can't support | `ask/evidence.py` |
 | **Evals**: 138 labelled questions in five sets | Wrong routing; missed refusals (must be 0) | [`evals/README.md`](../evals/README.md) |
-| **Unit tests**: 84 (ask 16, engine 15, conversation 26, tracing and loop 27) | Specific behaviours: never pool, never pick, every reply number comes from the engine, budgets always read | `ask/test_ask.py`, `decide/test_*.py`, `insights/test_loop.py` |
+| **Unit tests**: 89 (ask 21, engine 15, conversation 26, tracing and loop 27) | Specific behaviours: never pool, never pick, every reply number comes from the engine, budgets always read | `ask/test_ask.py`, `decide/test_*.py`, `insights/test_loop.py` |
 | **Traces and votes** | Which step went wrong, and which answers people said didn't help | [`TRACING.md`](TRACING.md) |
 | **Learning loop** | What tests miss: rephrase chains, presentation misses, budgets that silently didn't apply, conversations that forgot something | [`REPLAY_SANDBOX.md`](REPLAY_SANDBOX.md) |
 | **Morning brief** | Problems nobody went looking for: each morning it names what failed or got a "No", with trace IDs and one next step | [`RUNBOOK.md`](RUNBOOK.md#the-morning-brief) |
@@ -187,7 +187,7 @@ repo. [`AGENTS.md`](../AGENTS.md) is where an agent starts.
 
 ## 9. What went wrong along the way
 
-18 incidents so far, each with how it was found, the fix and the guard it left:
+19 incidents so far, each with how it was found, the fix and the guard it left:
 [`INCIDENTS.md`](INCIDENTS.md). The ones that shaped the design:
 
 | What happened | What it changed |
@@ -240,11 +240,18 @@ The "sell within a few years" objective weights resale evidence most.
 **How current is the data?** January–September 2026. The source serves the current year only.
 
 **What does it cost to run?** $0 per question on the live site (rules and template; Vercel
-serverless). With the optional Claude planner, about $0.11 per 100 questions on Sonnet.
+serverless). With the optional Claude planner, about $0.02 per 100 questions on
+Haiku 5.5 (measured 22 Dec).
+
+**Why rules and not a model for choosing the tool?** It was tested. On 49 new questions the rules got 31
+right and Claude Haiku 5.5 got 47, so the model is the better chooser. The live site still uses rules: the
+switch is a separate decision, and the tools should take real dates first. Refusals and numbers stay in
+code either way. See [`evals/planner/README.md`](../evals/planner/README.md).
 
 **How do you know it works?** First-contact scores, recorded before tuning: 34/40 on questions
-written by a model that never saw the code, and 18/30 on everyday phrasing. Real use found 9 of the
-18 incidents, which is why the learning loop exists.
+written by a model that never saw the code, and 18/30 on everyday phrasing. A new set on 22 Dec, scored on
+inputs as well as the tool: 31/49, with 12/12 refusals right. Real use found 9 of the
+19 incidents, which is why the learning loop exists.
 
 **What would it take to add an area?** The engine is area-agnostic. Business Bay was scanned
 first, because 45% of its sales are resales or ready units (vs 6% here), which would make exit

@@ -151,7 +151,7 @@ def diagram(theme):
 
     # ── lane 4: roadmap (dashed = not built) ──
     nxt = [("nightly DLD pull", "fresh data, auto"), ("historic archive", "makes YoY answerable"),
-           ("supply source", "completions, unsold"), ("LLM planner", "benchmark, ~$0.11/100 Qs"),
+           ("supply source", "completions, unsold"), ("LLM planner", "tested, ~$0.02/100 Qs"),
            ("figure checks", "independent recalculation")]
     for i, (t, s) in enumerate(nxt):
         box(52 + i * 202, 668, t, s, w=184, h=48, dashed=True)

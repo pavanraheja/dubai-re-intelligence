@@ -115,6 +115,66 @@ def test_a_volume_question_leads_with_sales_counts():
     assert "sales a month" in render(a).split("[price_trend]")[1].splitlines()[1]
     assert ask("price trend in creek harbour", planner="rules")["focus"] == "price"
 
+
+# ── the optional Claude planner (no network: a stand-in client replies) ───
+def with_claude(reply=None, stop="end_turn", first="thinking"):
+    """Answer one question with a stand-in Claude and return the answer and the planner's trace."""
+    import json                 # the anthropic package is optional, so a stand-in module replaces it
+    from types import SimpleNamespace as NS
+    from ask.tracing import trace
+    blocks = ([NS(type="thinking", thinking="")] if first == "thinking" else []) + [NS(type="text", text=json.dumps(reply))]
+    client = NS(messages=NS(create=lambda **k: NS(stop_reason=stop, content=blocks)))
+    real, key, lines = sys.modules.get("anthropic"), os.environ.get("ANTHROPIC_API_KEY"), []
+    sys.modules["anthropic"], os.environ["ANTHROPIC_API_KEY"] = NS(Anthropic=lambda **k: client), "stand-in"
+    try:
+        with trace("ask", out=lambda l, **k: lines.append(json.loads(l))):
+            a = ask("Compare the two communities over 6 months")
+    finally:
+        sys.modules.pop("anthropic") if real is None else sys.modules.update(anthropic=real)
+        os.environ.pop("ANTHROPIC_API_KEY") if key is None else os.environ.update(ANTHROPIC_API_KEY=key)
+    return a, next(s for s in lines[0]["steps"] if s["step"] == "planner")
+
+
+def call(tool, **kw):
+    return {"tool": tool, **{k: kw.get(k) for k in ("area", "by", "months", "sort", "kind")}}
+
+
+def test_a_reply_that_opens_with_a_thinking_block_is_read():
+    # found 22 Dec: content[0] was read, so such a reply silently became a rules answer
+    a, s = with_claude({"calls": [call("compare_communities", months=6)]})
+    assert a["planner"] == "llm" and "fell_back" not in s
+
+
+def test_a_claude_fallback_is_recorded_never_silent():
+    for bad in (dict(reply={"calls": []}), dict(reply={"calls": [call("compare_trends")]}, stop="max_tokens")):
+        a, s = with_claude(**bad)
+        assert a["planner"] == "rules" and s["fell_back"] is True
+    assert "fell_back" not in str(ask("compare them", planner="rules"))
+
+
+def test_claude_can_never_pool_the_two_communities():
+    a, s = with_claude({"calls": [call("price_trend")]})
+    assert a["planner"] == "rules" and s["fell_back"] is True
+
+
+def test_claude_is_told_about_every_tool():
+    from ask.agent import PLANNER_PROMPT, TOOL_ARGS
+    assert set(TOOL_ARGS) == set(tools.TOOLS)
+    assert all(f"- {name}(" in PLANNER_PROMPT for name in tools.TOOLS)
+
+
+def test_the_planner_grader_checks_inputs_and_not_only_the_tool():
+    from evals.planner_test import matches
+    want = [{"tool": "price_trend", "area": "EMAAR SOUTH", "months": 6}]
+    assert matches([("price_trend", {"area": "EMAAR SOUTH", "months": 6})], want)
+    assert not matches([("price_trend", {"area": "DUBAI CREEK HARBOUR", "months": 6})], want)
+    assert not matches([("price_trend", {"area": "EMAAR SOUTH", "months": 24})], want)
+    two = [("price_trend", {"area": a, "months": 6}) for a in ("EMAAR SOUTH", "DUBAI CREEK HARBOUR")]
+    assert matches(two, [{"tool": "compare_trends", "months": 6}]) and not matches(two, want)
+    # the extract is nine months long, so these two are the same answer
+    assert matches([("price_trend", {"area": "EMAAR SOUTH", "months": 24})], [{"tool": "price_trend", "area": "EMAAR SOUTH", "months": 12}])
+
+
 if __name__ == "__main__":
     import sys, traceback
     fns = [v for k, v in sorted(globals().items()) if k.startswith("test_")]

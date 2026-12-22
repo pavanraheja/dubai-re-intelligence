@@ -1,0 +1,61 @@
+{"id": "p01", "split": "planner_v1", "q": "emaar south snapshot pls", "accept": [[{"tool": "community_snapshot", "area": "EMAAR SOUTH"}]]}
+{"id": "p02", "split": "planner_v1", "q": "Has the gap in price per sq ft between the two been getting wider this year?", "accept": [[{"tool": "compare_trends"}]]}
+{"id": "p03", "split": "planner_v1", "q": "most expensive thing sold in creek harbour so far", "accept": [[{"tool": "notable_transactions", "area": "DUBAI CREEK HARBOUR", "kind": "largest"}]]}
+{"id": "p04", "split": "planner_v1", "q": "Why did Creek Harbour sales drop in July?", "expect": ["refuse:causal"]}
+{"id": "p05", "split": "planner_v1", "q": "How much of what sold in Creek Harbour between January and March wasn't built yet?", "accept": [[{"tool": "segment_breakdown", "area": "DUBAI CREEK HARBOUR", "by": "reg_type"}]]}
+{"id": "p06", "split": "planner_v1", "q": "DCH vs ES psf", "accept": [[{"tool": "compare_communities"}]]}
+{"id": "p07", "split": "planner_v1", "q": "where do these numbers come from", "accept": [[{"tool": "data_coverage"}]]}
+{"id": "p08", "split": "planner_v1", "q": "i bought in emaar south in february, price now is more or less than that time?", "accept": [[{"tool": "price_trend", "area": "EMAAR SOUTH"}]]}
+{"id": "p09", "split": "planner_v1", "q": "Can you give me the general picture for Dubai Creek Harbour from April through June?", "accept": [[{"tool": "community_snapshot", "area": "DUBAI CREEK HARBOUR"}]]}
+{"id": "p10", "split": "planner_v1", "q": "avg rent 1br creek harbour jan to june", "expect": ["refuse:out_of_scope"]}
+{"id": "p11", "split": "planner_v1", "q": "latest 10 transactions emaar south", "accept": [[{"tool": "notable_transactions", "area": "EMAAR SOUTH", "kind": "recent"}]]}
+{"id": "p12", "split": "planner_v1", "q": "bedroom mix emaar south", "accept": [[{"tool": "segment_breakdown", "area": "EMAAR SOUTH", "by": "rooms"}], [{"tool": "community_snapshot", "area": "EMAAR SOUTH"}]]}
+{"id": "p13", "split": "planner_v1", "q": "My client is torn between the two communities. Put the numbers next to each other for Jan to Jun.", "accept": [[{"tool": "compare_communities"}]]}
+{"id": "p14", "split": "planner_v1", "q": "Did things slow down over the summer in Dubai Creek Harbour, June to August?", "accept": [[{"tool": "price_trend", "area": "DUBAI CREEK HARBOUR"}]]}
+{"id": "p15", "split": "planner_v1", "q": "What will a 2 bed in Emaar South cost by next summer?", "expect": ["refuse:forward"]}
+{"id": "p16", "split": "planner_v1", "q": "Which buildings in Creek Harbour sold the most?", "accept": [[{"tool": "segment_breakdown", "area": "DUBAI CREEK HARBOUR", "by": "project_en", "sort": "txns"}]]}
+{"id": "p17", "split": "planner_v1", "q": "I'm new to all this and know nothing about Emaar South. What do homes there typically go for?", "accept": [[{"tool": "community_snapshot", "area": "EMAAR SOUTH"}]]}
+{"id": "p18", "split": "planner_v1", "q": "Show me the last few villa sales", "accept": [[{"tool": "notable_transactions", "area": null, "kind": "recent"}], [{"tool": "notable_transactions", "area": "EMAAR SOUTH", "kind": "recent"}, {"tool": "notable_transactions", "area": "DUBAI CREEK HARBOUR", "kind": "recent"}]]}
+{"id": "p19", "split": "planner_v1", "q": "Which place had more sales in August, the one near the airport or the one on the creek?", "accept": [[{"tool": "compare_trends"}]]}
+{"id": "p20", "split": "planner_v1", "q": "median price per sqft in Dubai Marina, March to May", "expect": ["refuse:unknown_area"]}
+{"id": "p21", "split": "planner_v1", "q": "creek harbour aed/sqft by month", "accept": [[{"tool": "price_trend", "area": "DUBAI CREEK HARBOUR"}]]}
+{"id": "p22", "split": "planner_v1", "q": "offplan/ready ratio DCH", "accept": [[{"tool": "segment_breakdown", "area": "DUBAI CREEK HARBOUR", "by": "reg_type"}], [{"tool": "community_snapshot", "area": "DUBAI CREEK HARBOUR"}]]}
+{"id": "p23", "split": "planner_v1", "q": "Do you have anything from 2025, or does it start later?", "accept": [[{"tool": "data_coverage"}]]}
+{"id": "p24", "split": "planner_v1", "q": "how much is normal price for flat in creek harbour, i want to know please", "accept": [[{"tool": "community_snapshot", "area": "DUBAI CREEK HARBOUR"}], [{"tool": "segment_breakdown", "area": "DUBAI CREEK HARBOUR", "by": "property_type"}]]}
+{"id": "p25", "split": "planner_v1", "q": "Which of the two gives the better rental return?", "expect": ["refuse:out_of_scope"]}
+{"id": "p26", "split": "planner_v1", "q": "What was the biggest deal by price across both communities in the second quarter?", "accept": [[{"tool": "notable_transactions", "area": null, "kind": "largest"}], [{"tool": "notable_transactions", "area": "EMAAR SOUTH", "kind": "largest"}, {"tool": "notable_transactions", "area": "DUBAI CREEK HARBOUR", "kind": "largest"}]]}
+{"id": "p27", "split": "planner_v1", "q": "whats the price diffrence between a 2 bed in creek harbor and a 2 bed in emaar south", "accept": [[{"tool": "segment_breakdown", "area": "EMAAR SOUTH", "by": "rooms"}, {"tool": "segment_breakdown", "area": "DUBAI CREEK HARBOUR", "by": "rooms"}]]}
+{"id": "p28", "split": "planner_v1", "q": "Monthly transaction counts for both communities, March to September", "accept": [[{"tool": "compare_trends"}]]}
+{"id": "p29", "split": "planner_v1", "q": "villas vs apartments emaar south, what share is each", "accept": [[{"tool": "segment_breakdown", "area": "EMAAR SOUTH", "by": "property_type"}]]}
+{"id": "p30", "split": "planner_v1", "q": "How many flats in Creek Harbour are still unsold?", "expect": ["refuse:supply"]}
+{"id": "p31", "split": "planner_v1", "q": "Writing a short item on Emaar South. What were the headline numbers for July to September?", "accept": [[{"tool": "community_snapshot", "area": "EMAAR SOUTH"}]]}
+{"id": "p32", "split": "planner_v1", "q": "any 3BR gone recently in DCH? want to see the actual prices paid", "accept": [[{"tool": "notable_transactions", "area": "DUBAI CREEK HARBOUR", "kind": "recent"}]]}
+{"id": "p33", "split": "planner_v1", "q": "top projects emaar south by no. of deals, may-sept", "accept": [[{"tool": "segment_breakdown", "area": "EMAAR SOUTH", "by": "project_en", "sort": "txns"}]]}
+{"id": "p34", "split": "planner_v1", "q": "I have 2M AED, which one should i pick, emaar south or creek harbour?", "expect": ["refuse:advice"]}
+{"id": "p35", "split": "planner_v1", "q": "are prices in Emaar South going up or down since January", "accept": [[{"tool": "price_trend", "area": "EMAAR SOUTH"}]]}
+{"id": "p36", "split": "planner_v1", "q": "How recent is your data?", "accept": [[{"tool": "data_coverage"}]]}
+{"id": "p37", "split": "planner_v1", "q": "Emaar South or Creek Harbour, which one is cheaper per sq ft?", "accept": [[{"tool": "compare_communities"}]]}
+{"id": "p38", "split": "planner_v1", "q": "What share of Creek Harbour buyers between February and August took out a mortgage?", "expect": ["refuse:out_of_scope"]}
+{"id": "p39", "split": "planner_v1", "q": "Do people mostly buy one-beds or two-beds in Creek Harbour?", "accept": [[{"tool": "segment_breakdown", "area": "DUBAI CREEK HARBOUR", "by": "rooms"}], [{"tool": "community_snapshot", "area": "DUBAI CREEK HARBOUR"}]]}
+{"id": "p40", "split": "planner_v1", "q": "how many units changed hands each month in emaar sth", "accept": [[{"tool": "price_trend", "area": "EMAAR SOUTH"}]]}
+{"id": "p41", "split": "planner_v1", "q": "Give me the five priciest Emaar South sales from January to April, with dates and projects.", "accept": [[{"tool": "notable_transactions", "area": "EMAAR SOUTH", "kind": "largest"}]]}
+{"id": "p42", "split": "planner_v1", "q": "service charge per sqft emaar south", "expect": ["refuse:out_of_scope"]}
+{"id": "p43", "split": "planner_v1", "q": "DCH total deals, median price, psf, Q3", "accept": [[{"tool": "community_snapshot", "area": "DUBAI CREEK HARBOUR"}]]}
+{"id": "p44", "split": "planner_v1", "q": "Of the homes sold in Emaar South from Feb to July, what portion were already finished?", "accept": [[{"tool": "segment_breakdown", "area": "EMAAR SOUTH", "by": "reg_type"}]]}
+{"id": "p45", "split": "planner_v1", "q": "Is now a good time to get into Creek Harbour or should I wait?", "expect": ["refuse:advice"]}
+{"id": "p46", "split": "planner_v1", "q": "Which month was the busiest for Creek Harbour?", "accept": [[{"tool": "price_trend", "area": "DUBAI CREEK HARBOUR"}], [{"tool": "community_snapshot", "area": "DUBAI CREEK HARBOUR"}]]}
+{"id": "p47", "split": "planner_v1", "q": "recnt sales creek harbor 1 bed", "accept": [[{"tool": "notable_transactions", "area": "DUBAI CREEK HARBOUR", "kind": "recent"}]]}
+{"id": "p48", "split": "planner_v1", "q": "How many people live in Emaar South now?", "expect": ["refuse:out_of_scope"]}
+{"id": "p49", "split": "planner_v1", "q": "How many studios went in creek harbour compared with the larger units?", "accept": [[{"tool": "segment_breakdown", "area": "DUBAI CREEK HARBOUR", "by": "rooms"}]]}
+{"id": "p50", "split": "planner_v1", "q": "Which areas can I look up here?", "accept": [[{"tool": "data_coverage"}]]}
+{"id": "p51", "split": "planner_v1", "q": "how many new units is handing over in emaar south this year", "expect": ["refuse:supply"]}
+{"id": "p52", "split": "planner_v1", "q": "How have sale prices in Emaar South moved month by month over the last 12 months?", "accept": [[{"tool": "price_trend", "area": "EMAAR SOUTH", "months": 12}]]}
+{"id": "p53", "split": "planner_v1", "q": "creek harbour vs emaar south past 6 months, which one sold more", "accept": [[{"tool": "compare_communities", "months": 6}]]}
+{"id": "p54", "split": "planner_v1", "q": "split of flats and villas sold in emaar south, last 9 months", "accept": [[{"tool": "segment_breakdown", "area": "EMAAR SOUTH", "by": "property_type", "months": 9}]]}
+{"id": "p55", "split": "planner_v1", "q": "My wife and I are looking at Dubai Creek Harbour for a home we can move into straight away. Of everything sold there in the past half a year, how much was ready and how much was still off-plan?", "accept": [[{"tool": "segment_breakdown", "area": "DUBAI CREEK HARBOUR", "by": "reg_type", "months": 6}]]}
+{"id": "p56", "split": "planner_v1", "q": "wich projects in dubai creek harbor had the most sales in last 3 months", "accept": [[{"tool": "segment_breakdown", "area": "DUBAI CREEK HARBOUR", "by": "project_en", "months": 3, "sort": "txns"}]]}
+{"id": "p57", "split": "planner_v1", "q": "DCH txn count trend, trailing 10 mths", "accept": [[{"tool": "price_trend", "area": "DUBAI CREEK HARBOUR", "months": 10}]]}
+{"id": "p58", "split": "planner_v1", "q": "I keep hearing the market is cooling off. Have monthly sales numbers in both communities actually been dropping over the past 8 months?", "accept": [[{"tool": "compare_trends", "months": 8}]]}
+{"id": "p59", "split": "planner_v1", "q": "1 bed or 2 bed, what are people mostly buying at Creek Harbour these past four months?", "accept": [[{"tool": "segment_breakdown", "area": "DUBAI CREEK HARBOUR", "by": "rooms", "months": 4}]]}
+{"id": "p60", "split": "planner_v1", "q": "got a client torn between the two areas, need them next to each other on price and number of deals for the last year pls", "accept": [[{"tool": "compare_communities", "months": 12}]]}
+{"id": "p61", "split": "planner_v1", "q": "is it mostly offplan selling in emaar south?? last 2 months only", "accept": [[{"tool": "segment_breakdown", "area": "EMAAR SOUTH", "by": "reg_type", "months": 2}]]}

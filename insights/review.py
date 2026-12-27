@@ -252,6 +252,9 @@ PAST_CHIPS = {"monthly price trend in emaar south", "split creek harbour sales b
               "why did creek harbour prices rise?", "what's happening in downtown dubai?"}
 
 
+OPENING = "compare the two communities"      # the page runs this itself on every open; nobody asked it
+
+
 def example_chips():
     html = open(os.path.join(ROOT, "api", "page.html")).read()
     now = {c.strip().lower() for c in re.findall(r'<span class="chip[^"]*">([^<]+)</span>', html)}
@@ -393,7 +396,7 @@ def brief(rows, turns, wb, chains, pulls, now, hours=24):
     new = [r for r in [*rows, *turns] if r["ts"] >= start]
     missed = unwatched_minutes(pulls, start, now)
     if not new:                        # silence must mean "nobody came", not "nobody was looking"
-        return (f"Dubai Intelligence: no visits seen, but nothing was watching for {missed / 60:.0f} of the last "
+        return (f"Dubai RE Intelligence demo: no page opens seen, but nothing was watching for {missed / 60:.0f} of the last "
                 f"{hours}h. Check the collect job.") if missed >= hours * 30 else ""
     ids = lambda rs: ", ".join(r.get("trace") or "no trace" for r in rs[:3]) + (" …" if len(rs) > 3 else "")
     asked, said_ = [r for r in rows if r["ts"] >= start], [r for r in turns if r["ts"] >= start]
@@ -407,15 +410,18 @@ def brief(rows, turns, wb, chains, pulls, now, hours=24):
     ]
     found = [f for f in found if f[1]]
     count = lambda n, word: f"{n} {word}{'' if n == 1 else 's'}"
-    visits = len(split_sessions(sorted(new, key=lambda r: r["ts"])))
-    out = [f"Dubai Intelligence, last {hours}h: {count(len(asked), 'question')}, "
-           f"{count(len(said_), 'workbench turn')}, {count(visits, 'visit')}."]
+    opens = len(split_sessions(sorted(new, key=lambda r: r["ts"])))      # each page load has its own session ID
+    typed = sum(r["typed"] for r in asked)
+    clicked = sum(not r["typed"] and r["q"].strip().lower() != OPENING for r in asked)
+    out = [f"Dubai RE Intelligence demo, last {hours}h: {count(opens, 'page open')}, {count(typed, 'question')} typed, "
+           + (f"{count(clicked, 'example')} clicked, " if clicked else "")
+           + f"{count(len(said_), 'workbench message')}."]
     out += [f"- {len(rs)} {name}: {ids(rs)}" for name, rs, _ in found]
     refused = Counter(k for r in asked if r.get("then") for k in r["then"]["refused"])
     if refused:
         out.append("- Refused: " + ", ".join(f"{k} ×{v}" for k, v in refused.most_common(3)))
     if missed >= 30:
-        out.append(f"- Not watched for {missed / 60:.1f}h: any visits then are not counted.")
+        out.append(f"- Not watched for {missed / 60:.1f}h: any page opens then are not counted.")
     if found:
         first = next((r["trace"] for r in found[0][1] if r.get("trace")), None)
         out.append(f"Next: {found[0][2]}." + (f"\npython insights/review.py --trace {first}" if first else ""))

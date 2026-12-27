@@ -88,6 +88,8 @@ Two commands do it. Any scheduler can run them (cron shown; the owner's runs on 
 
 - **It says nothing when nobody visited**, and says so when *it* was not watching: "Not watched for 6.0h".
   A machine that sleeps for more than an hour loses that time. An always-on host would close the gap.
+- **It counts page opens, not people.** One person opening the page twice is two opens, and bots count too. The example
+  that runs by itself on each open is not counted as a question.
 - **It carries no visitor's words**, only counts, refusal types and trace IDs, because the message leaves the machine.
 - **It changes nothing.** Look up an ID with `python insights/review.py --trace <id>`, then decide.
 

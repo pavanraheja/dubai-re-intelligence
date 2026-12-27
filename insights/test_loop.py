@@ -223,7 +223,8 @@ def brief_of(rows=(), turns=(), wb=(), chains=(), pulls=WATCHED):
 
 
 def asked(hour, q="price trend", **kw):
-    return {"ts": T0 + hour * H, "sid": A, "trace": B, "q": q, "then": {"tools": ["x"], "refused": []}, **kw}
+    return {"ts": T0 + hour * H, "sid": A, "trace": B, "q": q, "typed": True,
+            "then": {"tools": ["x"], "refused": []}, **kw}
 
 
 def test_the_brief_is_silent_when_nobody_visited():
@@ -235,6 +236,13 @@ def test_the_brief_leads_with_the_worst_and_names_the_trace():
     assert out.index("1 failed") < out.index("1 marked No")
     assert out.endswith(f"Next: fix the failure first.\npython insights/review.py --trace {A}")
     assert brief_of(rows=[asked(2)]).endswith("Nothing needs you.")
+
+
+def test_the_brief_does_not_count_the_opening_example_as_a_question():
+    opened = [asked(h, "Compare the two communities", typed=False, sid=s) for h, s in ((1, A), (2, B))]
+    assert "2 page opens, 0 questions typed, 0 workbench messages." in brief_of(rows=opened)
+    used = [*opened, asked(2.1, sid=B), asked(2.2, "Price trend in both communities", typed=False, sid=B)]
+    assert "2 page opens, 1 question typed, 1 example clicked, 0 workbench messages." in brief_of(rows=used)
 
 
 def test_the_brief_never_carries_visitors_words():

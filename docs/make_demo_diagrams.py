@@ -212,7 +212,7 @@ def loop_caught_it():
 # ---------------------------------------------------------------- morning brief
 def morning_brief():
     hour = 3_600_000
-    visit = lambda h, trace, **kw: {"ts": h * hour, "sid": "a" * 32, "trace": trace, "q": "example",
+    visit = lambda h, trace, **kw: {"ts": h * hour, "sid": "a" * 32, "trace": trace, "q": "example", "typed": True,
                                     "then": {"tools": ["x"], "refused": []}, **kw}
     rows = [visit(9, "7c1e40d2"), visit(9.1, "b92f6a08", helpful=False),
             visit(9.2, "15d3c7ee", then={"tools": ["x"], "refused": ["advice question"]})]
